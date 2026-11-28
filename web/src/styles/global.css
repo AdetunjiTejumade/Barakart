@@ -111,7 +111,8 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (max-width: 1099px) {
   .site-header { padding: 0 var(--margin); }
 }
-@media (max-width: 699px) {
+/* phones and tablets use the compact header (Figma: Header / Mobile) */
+@media (max-width: 1099px) {
   .site-header { height: 64px; grid-template-columns: 1fr auto; }
   .site-header .main-nav, .site-header > .floorplan { display: none; }
   .logo-word { font-size: 20px; }

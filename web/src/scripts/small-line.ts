@@ -69,7 +69,8 @@ export function buildSmallLines() {
     }
     const st = rel(stage)
     const pad = parseFloat(getComputedStyle(stage).paddingLeft) || 20
-    const gutter = Math.max(st.x + pad / 2, 9)
+    // Phones: halfway into the side margin. Tablets: halfway into Figma's 137 px margin.
+    const gutter = innerWidth >= 700 ? (W * 137) / 834 / 2 : Math.max(st.x + pad / 2, 9)
     const side = (n: number) => (n % 2 === 0 ? 'left' : 'right')
     const xAt = (s: 'left' | 'right') => (s === 'left' ? gutter : W - gutter)
     const s = side(i)

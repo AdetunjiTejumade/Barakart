@@ -3,11 +3,16 @@ import Base from '../layouts/Base.astro'
 import Header from '../components/Header.astro'
 import Artwork from '../components/Artwork.astro'
 import ArtImage from '../components/ArtImage.astro'
-import {getCatalogue, roomStats, worksIn, WALL, isDark, roomPath, two, nairaShort, priceLine} from '../lib/content'
+import {getCatalogue, roomStats, worksIn, WALL, isDark, roomPath, two, nairaShort, priceLine, metaLine} from '../lib/content'
 
 const cat = await getCatalogue()
 const plan = [1, 2, 3, 6, 5, 4].map((n) => cat.series.find((s) => s.roomNumber === n)).filter((s) => !!s)
 const all = cat.series.flatMap((s) => worksIn(cat, s.slug))
+const seriesTitle = Object.fromEntries(cat.series.map((s) => [s.slug, s.title]))
+/** Medium groups for the filter, read from each work's medium. */
+const mediumOf = (m: string) => (/charcoal/i.test(m) ? 'charcoal' : /pastel/i.test(m) ? 'pastel' : /pencil/i.test(m) ? 'pencil' : '')
+const MEDIA: [string, string][] = [['pencil', 'Coloured pencil'], ['pastel', 'Pastel'], ['charcoal', 'Charcoal']]
+const media = MEDIA.filter(([k]) => all.some((w) => mediumOf(w.medium) === k))
 const anyPriced = all.some((w) => w.status === 'available-price')
 ---
 <Base title="Everything — Alabi Mubarak" description="Six series, six rooms: every drawing by Alabi Mubarak, by room or all at once.">
@@ -71,45 +76,116 @@ const anyPriced = all.some((w) => w.status === 'available-price')
           <button type="button" class="chip" aria-pressed="false" data-filter={s.slug} lang={s.titleInYoruba ? 'yo' : undefined}>{s.title.replace(' (Culture)', '')}</button>
         ))}
       </div>
+    </div>
+    <div class="g-tools">
       {anyPriced && <button class="toggle small-caps" type="button" aria-pressed="false" data-available-toggle><i aria-hidden="true"></i>Available only</button>}
+      <label class="g-select">
+        <span class="sr-only">Medium</span>
+        <select data-medium>
+          <option value="">All media</option>
+          {media.map(([k, label]) => <option value={k}>{label}</option>)}
+        </select>
+      </label>
+      <label class="g-select">
+        <span class="sr-only">Sort</span>
+        <select data-sort>
+          <option value="wall">Sort: Wall order</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="price-asc">Sort: Price, low to high</option>
+          <option value="price-desc">Sort: Price, high to low</option>
+          <option value="title">Sort: Title A–Z</option>
+        </select>
+      </label>
+      <div class="g-views" role="group" aria-label="View">
+        <button type="button" class="small-caps" aria-pressed="true" data-view-btn="wall">Wall</button>
+        <button type="button" class="small-caps" aria-pressed="false" data-view-btn="grid">Grid</button>
+        <button type="button" class="small-caps" aria-pressed="false" data-view-btn="list">List</button>
+      </div>
     </div>
     <p class="caption" aria-live="polite" data-count>{all.length} works</p>
-    <ul class="g-works">
-      {all.map((w) => (
-        <li data-series={w.series} data-status={w.status}>
+    <ul class="g-works" data-view="wall">
+      {all.map((w, i) => (
+        <li
+          data-series={w.series}
+          data-status={w.status}
+          data-medium={mediumOf(w.medium)}
+          data-order={i}
+          data-year={w.year ?? ''}
+          data-price={w.status === 'available-price' && w.price ? w.price : ''}
+          data-title={w.title}
+        >
           <Artwork work={w} sizes="(min-width: 1100px) 184px, (min-width: 700px) 30vw, 45vw" />
-          <p class="g-t" lang={/Àsà|Adetokunbo/.test(w.title) ? 'yo' : undefined}>{w.title}</p>
+          <div class="g-info">
+            <p class="g-t" lang={/Àsà|Adetokunbo/.test(w.title) ? 'yo' : undefined}><a href={`/works/${w.slug}`}>{w.title}</a></p>
+            <p class="g-s" lang={/Àsà|Adetokunbo/.test(seriesTitle[w.series]) ? 'yo' : undefined}>{seriesTitle[w.series]}</p>
+            <p class="g-m">{metaLine(w)}</p>
+          </div>
           <p class:list={['g-p', {sold: w.status === 'sold'}]}>{priceLine(w)}</p>
         </li>
       ))}
     </ul>
+    <p class="g-empty" hidden data-empty>No works match. <button type="button" class="link-arrow" data-reset>Show everything</button></p>
   </section>
 
   <script>
     const root = document.querySelector<HTMLElement>('[data-gallery]')!
+    const list = root.querySelector<HTMLUListElement>('.g-works')!
     const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')]
     const toggle = root.querySelector<HTMLButtonElement>('[data-available-toggle]')
-    const items = [...root.querySelectorAll<HTMLElement>('.g-works > li')]
+    const medium = root.querySelector<HTMLSelectElement>('[data-medium]')!
+    const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!
+    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view-btn]')]
+    const items = [...list.querySelectorAll<HTMLLIElement>(':scope > li')]
     const count = root.querySelector<HTMLElement>('[data-count]')!
-    let series = new URLSearchParams(location.search).get('series') ?? ''
-    let onlyAvailable = false
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!
+    const state = {series: new URLSearchParams(location.search).get('series') ?? '', available: false, medium: '', sort: 'wall', view: 'wall'}
+    try { state.view = localStorage.getItem('barakart:view') ?? 'wall' } catch {}
+
+    const num = (v?: string) => (v ? Number(v) : NaN)
+    const sorters: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      wall: (a, b) => num(a.dataset.order) - num(b.dataset.order),
+      newest: (a, b) => (num(b.dataset.year) || 0) - (num(a.dataset.year) || 0) || sorters.wall(a, b),
+      'price-asc': (a, b) => (num(a.dataset.price) || Infinity) - (num(b.dataset.price) || Infinity) || sorters.wall(a, b),
+      'price-desc': (a, b) => (num(b.dataset.price) || -1) - (num(a.dataset.price) || -1) || sorters.wall(a, b),
+      title: (a, b) => a.dataset.title!.localeCompare(b.dataset.title!, 'en', {numeric: true}),
+    }
+
     const apply = () => {
       let n = 0
-      items.forEach((li) => {
-        const show = (!series || li.dataset.series === series) && (!onlyAvailable || /^available/.test(li.dataset.status!))
+      for (const li of [...items].sort(sorters[state.sort])) {
+        const show =
+          (!state.series || li.dataset.series === state.series) &&
+          (!state.available || /^available/.test(li.dataset.status!)) &&
+          (!state.medium || li.dataset.medium === state.medium)
         li.hidden = !show
         if (show) n++
-      })
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === series)))
+        list.append(li)
+      }
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === state.series)))
+      views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === state.view)))
+      list.dataset.view = state.view
       count.textContent = `${n} work${n === 1 ? '' : 's'}`
+      empty.hidden = n > 0
     }
-    chips.forEach((c) => c.addEventListener('click', () => { series = c.dataset.filter ?? ''; apply() }))
+    chips.forEach((c) => c.addEventListener('click', () => { state.series = c.dataset.filter ?? ''; apply() }))
     toggle?.addEventListener('click', () => {
-      onlyAvailable = !onlyAvailable
-      toggle.setAttribute('aria-pressed', String(onlyAvailable))
+      state.available = !state.available
+      toggle.setAttribute('aria-pressed', String(state.available))
       apply()
     })
-    if (series) apply()
+    medium.addEventListener('change', () => { state.medium = medium.value; apply() })
+    sort.addEventListener('change', () => { state.sort = sort.value; apply() })
+    views.forEach((b) => b.addEventListener('click', () => {
+      state.view = b.dataset.viewBtn!
+      try { localStorage.setItem('barakart:view', state.view) } catch {}
+      apply()
+    }))
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      Object.assign(state, {series: '', available: false, medium: '', sort: 'wall'})
+      medium.value = ''; sort.value = 'wall'; toggle?.setAttribute('aria-pressed', 'false')
+      apply()
+    })
+    apply()
   </script>
 </Base>
 
@@ -175,7 +251,42 @@ const anyPriced = all.some((w) => w.status === 'available-price')
   .g-works { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 184px)); justify-content: space-between; gap: 72px 48px; }
   .g-works li[hidden] { display: none; }
   .g-t { font: 500 15px/1.3 var(--font-body); margin-top: 18px; }
+  .g-t a { text-decoration: none; }
+  .g-t a:hover { text-decoration: underline; }
+  .g-s, .g-m { display: none; font-size: 13px; color: var(--charcoal-500); }
   .g-p { font-size: 15px; color: var(--charcoal-500); }
+  .g-empty { margin-top: 40px; }
+  .g-empty button { background: none; border: 0; padding: 0; color: var(--glow-600); font: inherit; cursor: pointer; text-decoration: underline; }
+
+  /* tools: available · medium · sort · view */
+  .g-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 12px; }
+  .g-select select {
+    appearance: none; min-height: 44px; padding: 0 34px 0 14px; border-radius: 99px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--charcoal-900) 30%, transparent); background: transparent;
+    font: 500 14px/1 var(--font-body);
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  .g-select select:hover { border-color: var(--charcoal-900); }
+  .g-views { display: inline-flex; margin-left: auto; border: 1px solid color-mix(in srgb, var(--charcoal-900) 30%, transparent); border-radius: 99px; padding: 3px; }
+  .g-views button { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: transparent; cursor: pointer; }
+  .g-views button[aria-pressed='true'] { background: var(--indigo-900); color: var(--paper-0); }
+
+  /* Grid: just the drawings, closer together */
+  .g-works[data-view='grid'] { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 20px; }
+  .g-works[data-view='grid'] .g-info, .g-works[data-view='grid'] .g-p { display: none; }
+  .g-works[data-view='grid'] .art { width: 100% !important; }
+
+  /* List: one row per work */
+  .g-works[data-view='list'] { display: block; }
+  .g-works[data-view='list'] li { display: grid; grid-template-columns: 72px 1fr auto; gap: 24px; align-items: center; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--charcoal-900) 15%, transparent); }
+  .g-works[data-view='list'] li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--charcoal-900) 15%, transparent); }
+  .g-works[data-view='list'] li[hidden] { display: none; }
+  .g-works[data-view='list'] .art { width: 72px !important; }
+  .g-works[data-view='list'] .art .mount { box-shadow: none; }
+  .g-works[data-view='list'] .g-t { margin-top: 0; font-size: 17px; }
+  .g-works[data-view='list'] .g-s, .g-works[data-view='list'] .g-m { display: block; }
+  .g-works[data-view='list'] .g-p { text-align: right; }
   .g-p.sold::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--glow-500); margin-right: 8px; }
 
   @media (max-width: 1099px) {
@@ -191,5 +302,10 @@ const anyPriced = all.some((w) => w.status === 'available-price')
     .g-entrance { left: var(--margin); top: 28px; }
     .g-grid { grid-auto-rows: minmax(150px, auto); }
     .g-works { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
+    .g-works[data-view='grid'] { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .g-works[data-view='list'] li { grid-template-columns: 56px 1fr; gap: 6px 16px; }
+    .g-works[data-view='list'] .art { width: 56px !important; grid-row: span 2; }
+    .g-works[data-view='list'] .g-p { text-align: left; grid-column: 2; font-size: 14px; }
+    .g-views { margin-left: 0; }
   }
 </style>

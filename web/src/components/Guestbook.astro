@@ -1,25 +1,28 @@
 ---
 import {getCatalogue} from '../lib/content'
 
+type T = [number, number, number, number?, number?]
 interface Props {
-  at: (x: number, y: number, w: number, o?: {h?: number; fs?: number}) => string
+  at: (x: number, y: number, w: number, o?: {h?: number; fs?: number}, t?: T) => string
+  tOnly: (t: T) => string
   h: number
+  th: number
   line: string
   transform: string
   sigPrefix: string
   mobile: string
 }
-const {at, h, line, transform, sigPrefix, mobile} = Astro.props
+const {at, tOnly, h, th, line, transform, sigPrefix, mobile} = Astro.props
 const {settings} = await getCatalogue()
 const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined
 const year = new Date().getFullYear()
 ---
 <section class="h-sec on-dark" id="guestbook" style="--bg:var(--indigo-900)" aria-labelledby="h-gb">
-  <div class="h-stage" style={`--h:${h}`}>
-    <p class="a small-caps" style={at(56, 96, 80) + ';color:var(--gold-200)'}>Exit</p>
-    <h2 id="h-gb" class="a t-room" style={at(48, 120, 1100, {fs: 190}) + ';color:var(--paper-0)'}>The Guestbook</h2>
+  <div class="h-stage" style={`--h:${h};--th:${th}`}>
+    <p class="a small-caps" style={at(56, 96, 80, {}, [137, 64, 80]) + ';color:var(--gold-200)'}>Exit</p>
+    <h2 id="h-gb" class="a t-room" style={at(48, 120, 1100, {fs: 190}, [131, 96, 560, 126]) + ';color:var(--paper-0)'}>The Guestbook</h2>
 
-    <form class="a gb-form" style={at(56, 404, 700)} method="post" action="/api/guestbook" data-guestbook data-email={settings.email} novalidate>
+    <form class="a gb-form" style={at(56, 404, 700, {}, [137, 396, 560])} method="post" action="/api/guestbook" data-guestbook data-email={settings.email} novalidate>
       <div class="gb-field">
         <label for="gb-name">Your name</label>
         <input id="gb-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="gb-name-err" />
@@ -50,9 +53,10 @@ const year = new Date().getFullYear()
       <div><dt class="small-caps">Instagram</dt><dd><a href={`https://instagram.com/${settings.instagram}`}>@{settings.instagram}</a></dd></div>
       <div><dt class="small-caps">Studio</dt><dd>Lagos, Nigeria</dd></div>
     </dl>
-    <div class="a sig-space" data-line="signature" aria-hidden="true"></div>
-    <p class="a hand deco keep-m" style={at(960, 930, 420, {fs: 22}) + ';color:var(--gold-200)'} aria-hidden="true">…and the line signs off: Mubarak</p>
-    <p class="a small-caps" style={at(56, 980, 600) + ';color:var(--indigo-200)'}>© {year} Alabi Mubarak — all works © the artist</p>
+    <p class="a t-el" style={tOnly([137, 912, 560, 15])}><a href={`mailto:${settings.email}`}>{settings.email}</a> · <a href={`https://instagram.com/${settings.instagram}`}>@{settings.instagram}</a> · Lagos</p>
+    <div class="a sig-space" data-line="signature" aria-hidden="true" style={tOnly([137, 975, 560, 0, 150])}></div>
+    <p class="a hand deco keep-m" style={at(960, 930, 420, {fs: 22}, [137, 1130, 560, 22]) + ';color:var(--gold-200)'} aria-hidden="true">…and the line signs off: Mubarak</p>
+    <p class="a small-caps" style={at(56, 980, 600, {}, [137, 1190, 560]) + ';color:var(--indigo-200)'}>© {year} Alabi Mubarak — all works © the artist</p>
   </div>
   <svg class="pencil d" viewBox={`0 0 1440 ${h}`} aria-hidden="true"><path d={line} transform={transform} stroke="var(--glow-300)" data-sig-prefix={sigPrefix} /></svg>
   <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={mobile} stroke="var(--glow-300)" /></svg>

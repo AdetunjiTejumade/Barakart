@@ -16,6 +16,9 @@
 .home .t-cap { font: 400 13px/1.5 var(--font-body); }
 .home .hand { font-size: 24px; }
 
+/* tablet-only bits */
+.t-el, .t-only { display: none; }
+
 /* bits */
 .h-sec .rule { height: 2px; background: var(--rule, var(--indigo-700)); }
 .wash-wrap { position: relative; display: block; }
@@ -97,8 +100,8 @@ svg.pencil.d { display: none; }
   .h-ctr { text-align: center; }
 }
 
-/* ───────── tablet and phone: one column ───────── */
-@media (max-width: 1099px) {
+/* ───────── phones: one column ───────── */
+@media (max-width: 699px) {
   .h-stage { padding: 72px var(--margin) 88px; display: flex; flex-direction: column; gap: 24px; max-width: 760px; margin-inline: auto; }
   .h-stage > .a { position: relative; z-index: 3; }
   .h-sec .deco.a { display: none; }
@@ -120,15 +123,43 @@ svg.pencil.d { display: none; }
   .h-entrance .h-art { margin-top: 24px; }
   .home .order-1 { order: -1; }
 }
+/* ───────── tablets (700–1099px): the Figma 834 frame, same idea as desktop ───────── */
 @media (min-width: 700px) and (max-width: 1099px) {
-  .home .t-xl { font-size: 96px; }
-  .home .t-room { font-size: 120px; }
-  .home .t-l { font-size: 36px; }
-  .h-trip { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .h-halo { grid-template-columns: repeat(4, 1fr); }
-  .h-plan { grid-template-columns: 2fr 1fr 1fr; }
+  .home { --u: calc(100cqw / 834); }
+  .h-stage { height: calc(var(--th) * var(--u)); }
+  .h-stage .a {
+    position: absolute; margin: 0;
+    left: calc(var(--tx) * var(--u)); top: calc(var(--ty) * var(--u)); width: calc(var(--tw) * var(--u));
+  }
+  .h-stage .a[style*='--th'] { height: calc(var(--th) * var(--u)); }
+  .h-stage [style*='--tfs'] { font-size: calc(var(--tfs) * var(--u)); }
+  .h-stage .a:not([style*='--tx']):not(.h-trip .a) { display: none; }
+  .h-stage h1.split, .h-stage h2.split { position: static; }
+  .h-stage .split > span { white-space: nowrap; }
+  .h-art { z-index: 3; }
+  .h-art img { width: 100%; height: 100%; object-fit: contain; }
+  .h-art.under img { object-fit: cover; }
+  .h-tile { height: 100%; }
+  .h-tile .mm { margin-top: auto; }
+  svg.pencil.d { display: none; }
+  /* the triptych becomes a swipe row, as in Figma */
+  .h-stage .h-trip { display: flex; gap: calc(35 * var(--u)); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 calc(137 * var(--u)); scrollbar-width: none; z-index: 3; }
+  .h-trip::-webkit-scrollbar { display: none; }
+  .h-trip figure.a { position: static; flex: 0 0 calc(384 * var(--u)); width: calc(384 * var(--u)) !important; scroll-snap-align: center; }
+  .h-trip .wash-wrap img { height: calc(512 * var(--u)) !important; width: 100%; object-fit: cover; }
+  .h-trip .lbl { margin-top: 20px; }
+  .h-trip .lbl span:first-child { font-size: 18px !important; }
+  .h-trip .lbl span:last-child { font-size: 15px; }
+  .h-mini { grid-template-columns: calc(176 * var(--u)) 1fr; gap: calc(19 * var(--u)); align-items: start; }
+  .h-mini .tt { font-size: 18px; }
+  .h-stage .btn.t-el { display: inline-flex; }
+  .h-stage p.t-el { display: block; }
+  .h-stage .t-only { display: inline; }
+  .h-stage .no-t { display: none; }
+  .h-stage > .sig-space { display: block; }
+  .h-sec .deco.a.keep-m { text-align: center; margin: 0; }
+  .gb-field { grid-template-columns: 1fr; }
 }
-.gb-field input::placeholder { color: var(--indigo-200); font-weight: 400; font-size: 15px; }
 
 /* room for the signature at the end of the line on small screens */
 .sig-space { display: none; }
