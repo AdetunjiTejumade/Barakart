@@ -18,7 +18,7 @@ const anyPriced = all.some((w) => w.status === 'available-price')
       <p class="small-caps" style="color:var(--glow-600)">The Gallery</p>
       <h1 id="g-title" class="g-h1">Six series,<br />six rooms.</h1>
     </div>
-    <p class="g-side">Every series is a room. Hover a room to look in; click to enter.</p>
+    <p class="g-side">Every series is a room. <span class="g-hint-d">Hover a room to look in; click to enter.</span><span class="g-hint-m">Tap one to step inside.</span></p>
   </section>
 
   <section class="g-plan wrap" aria-label="Floor plan of the rooms">
@@ -59,7 +59,7 @@ const anyPriced = all.some((w) => w.status === 'available-price')
     <svg class="g-route" viewBox="0 0 1328 400" preserveAspectRatio="none" aria-hidden="true">
       <path pathLength="1" d="M 60 0 C 60 60 120 100 330 100 C 560 100 700 80 960 140 C 1200 190 1260 220 1240 280 C 1220 340 1000 300 760 300 C 520 300 300 290 220 330 C 150 365 140 390 135 400" />
     </svg>
-    <p class="caption g-hint">hover a room to look in · click to enter · the line is the suggested route</p>
+    <p class="caption g-hint"><span class="g-hint-d">hover a room to look in · click to enter · the line is the suggested route</span><span class="g-hint-m">tap a room to step inside</span></p>
   </section>
 
   <section class="g-all wrap" id="every-work" aria-labelledby="all-h" data-gallery>
@@ -160,6 +160,7 @@ const anyPriced = all.some((w) => w.status === 'available-price')
   .g-route path { fill: none; stroke: var(--glow-500); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: route 3s 400ms var(--ease-out) forwards; }
   @keyframes route { to { stroke-dashoffset: 0; } }
   .g-hint { margin-top: 16px; }
+  .g-hint-m { display: none; }
 
   .g-all { padding-top: 100px; padding-bottom: 120px; }
   .g-all h2 { color: var(--indigo-900); }
@@ -181,7 +182,8 @@ const anyPriced = all.some((w) => w.status === 'available-price')
     .g-hero { grid-template-columns: 1fr; }
     .g-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 200px; }
     .g-grid .c0, .g-grid .c3 { grid-column: span 2; }
-    .peek, .g-room .enter, .g-route, .g-every { display: none; }
+    .peek, .g-room .enter, .g-route, .g-every, .g-hint-d { display: none; }
+    .g-hint-m { display: inline; }
     .g-works { grid-template-columns: repeat(3, 1fr); gap: 48px 24px; }
   }
   @media (max-width: 699px) {

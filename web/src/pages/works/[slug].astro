@@ -135,7 +135,7 @@ const jsonld = {
 <style>
   .w-headbg { background: linear-gradient(90deg, var(--wall) 0 50%, var(--paper-0) 50%); }
   .w-top { display: grid; grid-template-columns: 1fr 1fr; min-height: 900px; }
-  .w-wall { position: relative; background: var(--wall); display: grid; grid-template-rows: 1fr auto; padding: 0 56px 56px; margin-top: -110px; padding-top: 110px; }
+  .w-wall { position: relative; overflow: clip; background: var(--wall); display: grid; grid-template-rows: 1fr auto; padding: 0 56px 56px; margin-top: -110px; padding-top: 110px; }
   .w-rail { position: absolute; left: 0; right: 0; top: 170px; height: 2px; background: var(--indigo-700); }
   .w-rail::after { content: ''; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--indigo-900); }
   .dark .w-rail { background: var(--gold-500); }
