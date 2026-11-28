@@ -179,7 +179,7 @@ a.art:focus-visible .mount { outline: 2px solid var(--glow-600); outline-offset:
 
 /* the pencil line */
 svg.pencil { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
-svg.pencil path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+svg.pencil path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; vector-effect: non-scaling-stroke; shape-rendering: geometricPrecision; }
 @media (max-width: 699px) { svg.pencil path { stroke-width: 2; } }
 .nib { position: fixed; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; pointer-events: none; z-index: 30; opacity: 0; transition: opacity 0.6s ease-out;
   background: radial-gradient(circle, var(--glow-500) 0 3.5px, color-mix(in srgb, var(--glow-500) 40%, transparent) 4px, transparent 14px); border-radius: 50%; }

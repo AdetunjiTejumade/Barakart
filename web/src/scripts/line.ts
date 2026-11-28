@@ -2,7 +2,10 @@
  * The pencil line: one SVG path per section, drawn with stroke-dashoffset as the visitor scrolls.
  * Reference build: the “pencil line” motion study. Numbers carried over from it:
  *  - the pen follows a point 62% down the screen (70% on phones)
- *  - drawn += (target − drawn) · (1 − 0.86^(dt/16.7)); the target never goes back
+ *  - drawn += (target − drawn) · (1 − 0.78^(dt/16.7)); the target never goes back
+ *    (0.86 in the study felt laggy on real devices, so the pen catches up faster)
+ *  - no SVG filter on the stroke: the graphite texture forced a full repaint of each
+ *    section on every frame, which made scrolling slow and the edge jagged
  *  - a running maximum of y lets loops draw whole
  *  - the signature (“Mubarak”) writes at no more than 0.75 px per ms
  *  - reduced motion: the line is simply there, complete, with no pen tip
@@ -14,6 +17,7 @@ type Line = {
   N: number
   drawn: number
   target: number
+  shown: number // last dashoffset written, to skip needless style writes
   sig?: number // length where the signature starts
   pageXY: (l: number) => [number, number]
 }
@@ -59,7 +63,7 @@ function measure() {
     }
     const prev = old.get(p)
     const keep = prev ? Math.min(1, prev.drawn / prev.len) : 0
-    return {p, len, rm, N, drawn: keep * len, target: keep * len, sig, pageXY}
+    return {p, len, rm, N, drawn: keep * len, target: keep * len, shown: -1, sig, pageXY}
   })
 }
 
@@ -88,13 +92,17 @@ function tick(now: number) {
       o.target = Math.max(o.target, lenAt(o, anchor))
       const d = o.target - o.drawn
       if (d > 0.3) {
-        let step = d * (1 - Math.pow(0.86, dt / 16.7))
+        let step = d * (1 - Math.pow(0.78, dt / 16.7))
         if (o.sig != null && o.drawn >= o.sig - 1) step = Math.min(step, 0.75 * dt)
         o.drawn += step
         tip = o
       } else o.drawn = o.target
     }
-    o.p.style.strokeDashoffset = String(Math.max(0, o.len - o.drawn))
+    const off = Math.max(0, o.len - o.drawn)
+    if (Math.abs(off - o.shown) > 0.25) {
+      o.p.style.strokeDashoffset = off.toFixed(1)
+      o.shown = off
+    }
   }
   if (tip && !reduce.matches) {
     const [x, y] = tip.pageXY(tip.drawn)

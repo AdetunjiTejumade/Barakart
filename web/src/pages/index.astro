@@ -75,12 +75,6 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
   <Header slot="header" active="home" here="Home" over />
 
   <div class="home">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <filter id="graphite" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
-        <feDisplacementMap in="SourceGraphic" scale="1.6" />
-      </filter>
-    </svg>
 
     <!-- 1 · Entrance -->
     <section class="h-sec h-entrance" aria-labelledby="h-title">
@@ -106,7 +100,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
         )}
         <p class="a hand deco" style={at(1184, 560, 208, {fs: 24})} aria-hidden="true">the first work on the wall</p>
       </div>
-      <svg class="pencil d" viewBox={`0 0 1440 ${line(0).h}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g filter="url(#graphite)"><path d={line(0).d} transform={line(0).t} stroke={line(0).stroke} /></g></svg>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(0).h}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path d={line(0).d} transform={line(0).t} stroke={line(0).stroke} /></svg>
       <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(0).m} stroke={line(0).stroke} /></svg>
     </section>
 
@@ -128,7 +122,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
             <a class="a h-art r" href={workPath(o.wk.slug)} data-view style={o.style} aria-label={`${o.wk.title} — view work`}><ArtImage pic={o.wk.image} sizes={o.sizes} /></a>
           ))}
         </div>
-        <svg class="pencil d" viewBox={`0 0 1440 ${line(1).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(1).d} transform={line(1).t} stroke={line(1).stroke} /></g></svg>
+        <svg class="pencil d" viewBox={`0 0 1440 ${line(1).h}`} aria-hidden="true"><path d={line(1).d} transform={line(1).t} stroke={line(1).stroke} /></svg>
         <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(1).m} stroke={line(1).stroke} /></svg>
       </section>
     )}
@@ -159,7 +153,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
             ))}
           </div>
         </div>
-        <svg class="pencil d" viewBox={`0 0 1440 ${line(2).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(2).d} transform={line(2).t} stroke={line(2).stroke} /></g></svg>
+        <svg class="pencil d" viewBox={`0 0 1440 ${line(2).h}`} aria-hidden="true"><path d={line(2).d} transform={line(2).t} stroke={line(2).stroke} /></svg>
         <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(2).m} stroke={line(2).stroke} /></svg>
       </section>
     )}
@@ -181,7 +175,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
         )}
         <p class="a hand deco" style={at(836, 688, 280, {fs: 24}) + ';color:var(--gold-200)'} aria-hidden="true">↑ the line traces his portrait</p>
       </div>
-      <svg class="pencil d" viewBox={`0 0 1440 ${line(3).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(3).d} transform={line(3).t} stroke={line(3, true).stroke} /></g></svg>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(3).h}`} aria-hidden="true"><path d={line(3).d} transform={line(3).t} stroke={line(3, true).stroke} /></svg>
       <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(3).m} stroke="var(--glow-300)" /></svg>
     </section>
 
@@ -205,7 +199,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
             ))}
           </div>
         </div>
-        <svg class="pencil d" viewBox={`0 0 1440 ${line(4).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(4).d} transform={line(4).t} stroke={line(4, true).stroke} /></g></svg>
+        <svg class="pencil d" viewBox={`0 0 1440 ${line(4).h}`} aria-hidden="true"><path d={line(4).d} transform={line(4).t} stroke={line(4, true).stroke} /></svg>
         <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(4).m} stroke="var(--glow-300)" /></svg>
       </section>
     )}
@@ -233,7 +227,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
         <p class="a t-body" style={at(1140, 340, 260, {fs: 16})}>Every series has its own room. Step into one, or see the whole floor plan.</p>
         <a class="a btn btn-ghost" href="/gallery" style={at(1140, 440, 220)}>The gallery →</a>
       </div>
-      <svg class="pencil d" viewBox={`0 0 1440 ${line(5).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(5).d} transform={line(5).t} stroke={line(5).stroke} /></g></svg>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(5).h}`} aria-hidden="true"><path d={line(5).d} transform={line(5).t} stroke={line(5).stroke} /></svg>
       <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(5).m} stroke={line(5).stroke} /></svg>
     </section>
 
@@ -261,7 +255,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
           </div>
         ))}
       </div>
-      <svg class="pencil d" viewBox={`0 0 1440 ${line(6).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(6).d} transform={line(6).t} stroke={line(6).stroke} /></g></svg>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(6).h}`} aria-hidden="true"><path d={line(6).d} transform={line(6).t} stroke={line(6).stroke} /></svg>
       <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(6).m} stroke={line(6).stroke} /></svg>
     </section>
 
