@@ -29,7 +29,7 @@ const walls: Wall[] = s.chapters.length
   ? s.chapters.map((c) => {
       const ws = works.filter((w) => w.chapter === c.numeral)
       const nums = ws.map((w) => Number(w.labelNumber)).filter((n) => !Number.isNaN(n))
-      const media = [...new Set(ws.map((w) => w.medium.replace('hand-toned', 'toned').replace('Charcoal and pastel', 'Pastel')))]
+      const media = [...new Set(ws.map((w) => (w.medium || '').replace('hand-toned', 'toned').replace('Charcoal and pastel', 'Pastel')).filter((m) => m && m !== '—'))]
       return {
         id: `wall-${c.numeral}`,
         meta: `Chapter ${c.numeral} · ${media[0] ?? ''}${nums.length ? ` · Studies ${Math.min(...nums)}–${Math.max(...nums)}` : ''}`,

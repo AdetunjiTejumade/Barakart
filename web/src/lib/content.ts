@@ -48,7 +48,7 @@ async function fromSanity(): Promise<Catalogue> {
     const d = design.get(s.slug)
     return {
       slug: s.slug,
-      title: s.title,
+      title: s.title ?? '',
       titleInYoruba: !!s.titleInYoruba,
       roomNumber: s.roomNumber,
       wallColour: s.wallColour ?? 'paper/0',
@@ -73,7 +73,7 @@ async function fromSanity(): Promise<Catalogue> {
       labelNumber: w.labelNumber,
       series: w.series,
       chapter: w.chapter,
-      medium: w.medium,
+      medium: w.medium || '—',
       widthCm: w.widthCm,
       heightCm: w.heightCm,
       year: w.year,
@@ -85,6 +85,8 @@ async function fromSanity(): Promise<Catalogue> {
       image: pic(w.image, w.title)!,
     }),
   )
+  // A work that is missing its slug, room or photo is skipped rather than breaking the build.
+  works.splice(0, works.length, ...works.filter((w) => w.slug && w.series && w.image && w.title))
   const s = data.settings ?? {}
   const portrait = pic(s.portrait, 'Alabi Mubarak')
   const settings: Settings = {
