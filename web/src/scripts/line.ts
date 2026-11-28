@@ -78,12 +78,24 @@ function lenAt(o: Line, anchor: number) {
   return (o.len * lo) / o.N
 }
 
+/**
+ * Where the pen should be, in page px. Normally a point 62% down the screen (70% on phones).
+ * Near the bottom of the page that point can never reach the last section, so over the final
+ * stretch of scrolling it slides down past the end, letting the line finish and sign “Mubarak”.
+ */
+function anchorY() {
+  const frac = innerWidth < 600 ? 0.7 : 0.62
+  const maxScroll = document.documentElement.scrollHeight - innerHeight
+  const ramp = Math.min(1, Math.max(0, 1 - (maxScroll - scrollY) / (innerHeight * 0.6)))
+  return scrollY + innerHeight * (frac + (1.1 - frac) * ramp)
+}
+
 let last = performance.now()
 let idle = 0
 function tick(now: number) {
   const dt = Math.min(64, now - last)
   last = now
-  const anchor = scrollY + innerHeight * (innerWidth < 600 ? 0.7 : 0.62)
+  const anchor = anchorY()
   let tip: Line | undefined
   for (const o of lines) {
     if (reduce.matches) {
@@ -119,7 +131,7 @@ function tick(now: number) {
 // Arriving mid-page (a link, a refresh) shows everything above already drawn — no replay.
 function start() {
   measure()
-  const anchor = scrollY + innerHeight * 0.62
+  const anchor = anchorY()
   for (const o of lines) {
     if (o.rm[o.N] < scrollY) o.drawn = o.target = o.len
     else o.drawn = o.target = Math.min(lenAt(o, anchor), lenAt(o, scrollY))
