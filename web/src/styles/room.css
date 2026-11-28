@@ -82,7 +82,9 @@
 /* halo (Everything, nothing. All at once) */
 .halo { position: relative; max-width: 1320px; margin: 40px auto 0; aspect-ratio: 1320 / 1120; }
 .halo .ring-line { position: absolute; left: 50%; top: 50%; border: 1px solid var(--gold-500); border-radius: 50%; translate: -50% -50%; pointer-events: none; }
-.halo [role='radiogroup'] { position: absolute; inset: 0; }
+.halo [role='radiogroup'] { position: absolute; inset: 0; pointer-events: none; }
+.halo [role='radiogroup'] .h-item { pointer-events: auto; }
+.halo .centre { z-index: 2; }
 .halo .h-item {
   position: absolute; left: calc(50% + var(--dx) * 1%); top: calc(50% + var(--dy) * 1%); translate: -50% -50%;
   width: 10.3%; aspect-ratio: 4 / 5; padding: 0; border: 0; background: var(--mount); cursor: pointer;
