@@ -7,7 +7,10 @@ import {createClient} from '@sanity/client'
 import {local} from '../data/local'
 import type {Catalogue, Pic, Series, Settings, Status, Work, WallColour} from './types'
 
-const projectId = import.meta.env.SANITY_PROJECT_ID as string | undefined
+// Content comes from Sanity (project pe6cjxru, public dataset). Set CONTENT_SOURCE=local to build
+// from src/data/local.ts instead, e.g. offline or where Sanity's API can't be reached.
+const useLocal = (import.meta.env.CONTENT_SOURCE as string | undefined) === 'local'
+const projectId = useLocal ? undefined : (import.meta.env.SANITY_PROJECT_ID as string | undefined) || 'pe6cjxru'
 const dataset = (import.meta.env.SANITY_DATASET as string | undefined) || 'production'
 const token = import.meta.env.SANITY_READ_TOKEN as string | undefined
 

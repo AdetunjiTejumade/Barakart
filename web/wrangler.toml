@@ -3,6 +3,13 @@ name = "barakart"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
 
+# Plain settings (secrets such as API keys go in the dashboard: Settings → Variables and secrets).
+[vars]
+SITE_URL = "https://barakart.pages.dev"
+SANITY_PROJECT_ID = "pe6cjxru"
+SANITY_DATASET = "production"
+EMAIL_TO = "alabimubarak6969@gmail.com"
+
 # Optional: rate limiting for the guestbook. Create a KV namespace and paste its id.
 # [[kv_namespaces]]
 # binding = "GUESTBOOK_KV"
