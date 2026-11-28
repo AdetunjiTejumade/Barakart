@@ -51,7 +51,8 @@ async function fromSanity(): Promise<Catalogue> {
       wallColour: s.wallColour ?? 'paper/0',
       moment: s.moment ?? 'plain',
       year: s.year,
-      statement: s.statement,
+      // A statement ending in “(placeholder …)” is shown without that note, with the small placeholder line under it.
+      statement: s.statement?.replace(/\s*\(placeholder[^)]*\)\s*$/i, ''),
       statementIsPlaceholder: /placeholder/i.test(s.statement ?? ''),
       chapters: s.chapters ?? [],
       openingWork: s.openingWork,

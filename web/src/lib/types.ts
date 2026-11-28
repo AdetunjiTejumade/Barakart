@@ -2,7 +2,7 @@ import type {ImageMetadata} from 'astro'
 
 /** A picture either from the local catalogue (src/assets) or from Sanity's image CDN. */
 export type Pic =
-  | {kind: 'local'; src: ImageMetadata; alt: string}
+  | {kind: 'local'; src: ImageMetadata; alt: string; file?: string}
   | {kind: 'sanity'; ref: string; url: string; width: number; height: number; lqip?: string; alt: string}
 
 export type WallColour =

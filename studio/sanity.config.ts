@@ -6,7 +6,7 @@ import {structure} from './structure'
 // Set these in a .env file (see README):
 //   SANITY_STUDIO_PROJECT_ID=xxxxxxxx
 //   SANITY_STUDIO_DATASET=production
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID ?? ''
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'pe6cjxru'
 const dataset = process.env.SANITY_STUDIO_DATASET ?? 'production'
 
 const SINGLETONS = new Set(['siteSettings'])

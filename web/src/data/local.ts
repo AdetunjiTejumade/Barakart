@@ -199,7 +199,7 @@ const works: Work[] = [
         ? 'From the ongoing Figure Studies series — Chapter III, toned paper.' // file 27, shown as 26
         : undefined,
     featured: [19, 24, 11, 27, 8].includes(n),
-    image: {kind: 'local', src: img(`fs-${String(n).padStart(2, '0')}`), alt},
+    image: {kind: 'local', src: img(`fs-${String(n).padStart(2, '0')}`), file: `fs-${String(n).padStart(2, '0')}`, alt},
   })),
 
   ...[1, 2, 3].map((n): Work => ({
@@ -216,6 +216,7 @@ const works: Work[] = [
     image: {
       kind: 'local',
       src: img(`dl-0${n}`),
+      file: `dl-0${n}`,
       alt: [
         'A shirtless man seen from behind, one arm raised, standing in a hazy green field.',
         'A man seen from behind, hands clasped behind his back, under a wide cloudy sky.',
@@ -246,7 +247,7 @@ const works: Work[] = [
     year: 2025,
     status: 'available-enquire',
     edition: ED,
-    image: {kind: 'local', src: img(`en-0${i + 1}`), alt},
+    image: {kind: 'local', src: img(`en-0${i + 1}`), file: `en-0${i + 1}`, alt},
   })),
 
   ...(
@@ -262,7 +263,7 @@ const works: Work[] = [
     medium: CP,
     status: 'available-enquire',
     edition: ED,
-    image: {kind: 'local', src: img(key), alt},
+    image: {kind: 'local', src: img(key), file: key, alt},
   })),
 
   ...(
@@ -279,7 +280,7 @@ const works: Work[] = [
     medium: CP,
     status: 'available-enquire',
     edition: ED,
-    image: {kind: 'local', src: img(key), alt},
+    image: {kind: 'local', src: img(key), file: key, alt},
   })),
 
   ...(
@@ -297,7 +298,7 @@ const works: Work[] = [
     medium: CP,
     status: 'available-enquire',
     edition: ED,
-    image: {kind: 'local', src: img(key), alt},
+    image: {kind: 'local', src: img(key), file: key, alt},
   })),
 ]
 
