@@ -12,6 +12,7 @@ body {
   overflow-x: clip;
 }
 img { display: block; max-width: 100%; height: auto; }
+picture { display: contents; }
 a { color: inherit; }
 h1, h2, h3, p, dl, dd, figure { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -142,9 +143,9 @@ button, input, textarea { font: inherit; color: inherit; }
   box-shadow: var(--shadow-art);
   transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
 }
-.art .mount img { width: 100%; height: 100%; object-fit: contain; }
+.art .mount img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .art .mount.open { aspect-ratio: auto; background: none; box-shadow: none; }
-.art .mount.open img { height: auto; box-shadow: var(--shadow-art); }
+.art .mount.open img { position: static; height: auto; box-shadow: var(--shadow-art); }
 a.art:hover .mount, a.art:focus-visible .mount { transform: translateY(-6px); box-shadow: var(--shadow-art-lift); }
 a.art:focus-visible { outline: none; }
 a.art:focus-visible .mount { outline: 2px solid var(--glow-600); outline-offset: 4px; }
