@@ -50,4 +50,4 @@ With no Sanity project yet, the site builds from the **local catalogue** in `web
 
 ## Waiting on Alabi
 
-Search the code for `TODO(Alabi)`. In short: WhatsApp number (the Enquire button uses Instagram until then), series statements in his words, photos of Figure Study 22 and XXX (not listed until they exist), sizes and years for Adetokunbo, Àsà, Blue Maiden and Everything, nothing; titles for the four untitled works; Figure Study 8's orientation; approval of the alt-text drafts in `web/src/data/local.ts`.
+Search the code for `TODO(Alabi)`. In short: WhatsApp number (the Enquire button uses Instagram until then), series statements in his words, a photo of Figure Study 22 (not listed until it exists); medium, size, year and price for Figure Studies 30–32 (sent without numbers, so hung last), sizes and years for Adetokunbo, Àsà, Blue Maiden and Everything, nothing; titles for the four untitled works; Figure Study 8's orientation; approval of the alt-text drafts in `web/src/data/local.ts`.

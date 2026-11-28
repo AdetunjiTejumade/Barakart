@@ -139,7 +139,8 @@ const PP = 'Pastel on paper'
 const PT = 'Pastel on toned paper'
 const PH = 'Pastel on hand-toned paper'
 
-// Figure Studies 22 and XXX (30) have no photo yet, so they are not listed. TODO(Alabi)
+// Figure Study 22 has no photo yet, so it is not listed. 30–32 arrived without numbers and are hung last:
+// medium, size, year and price for them are TODO(Alabi).
 const fs: FS[] = [
   [1, CP, 28, 32, 150000, 'available-price', 'A man’s back and shoulders hatched in deep blue, a warm pink glow at the spine; the arms and legs left as faint pencil lines.'],
   [2, CP, 28, 34, 150000, 'available-price', 'A standing figure with both arms raised over the head, the face lightly sketched, the chest glowing pink in blue hatching.'],
@@ -169,6 +170,9 @@ const fs: FS[] = [
   [27, PT, 25, 35, 150000, 'available-price', 'A man seen from behind, arms raised behind his head, in blue and white pastel with a pink-red glow along the lower back.'],
   [28, PT, 25, 25, 100000, 'available-price', 'A seated figure folded over the knee, sketched in blue and white with a red glow at the hip.'],
   [29, PH, 22, 30, undefined, 'not-for-sale', 'A figure seen from behind in pale grey pastel on dark green paper, head bowed.'],
+  [30, 'Coloured pencil on toned paper', undefined, undefined, undefined, 'available-enquire', 'A standing male figure drawn in blue on grey paper, arms crossed over his head, a red glow at the belly.'],
+  [31, 'Pastel on blue paper', undefined, undefined, undefined, 'available-enquire', 'A man in profile on deep blue paper, head bowed, looking down at his open hands.'],
+  [32, 'Pastel on blue paper', undefined, undefined, undefined, 'available-enquire', 'A figure seen from behind on blue paper, head turned and an arm raised, a red glow at the shoulder.'],
 ]
 
 const chapterOf = (n: number) => (n <= 13 ? 'I' : n <= 18 ? 'II' : 'III')
@@ -183,7 +187,7 @@ const works: Work[] = [
     medium,
     widthCm: w,
     heightCm: h,
-    year: n === 15 ? undefined : 2026,
+    year: n === 15 || n >= 30 ? undefined : 2026,
     status,
     price,
     edition: ED,
