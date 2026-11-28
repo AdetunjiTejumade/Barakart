@@ -1,0 +1,200 @@
+---
+import Base from '../../layouts/Base.astro'
+import Header from '../../components/Header.astro'
+import ArtImage from '../../components/ArtImage.astro'
+import {getCatalogue, worksIn, WALL, isDark, roomPath, workPath, naira, sizeText, enquireHref, priceLine, isAvailable} from '../../lib/content'
+import type {Series, Work} from '../../lib/types'
+
+export async function getStaticPaths() {
+  const cat = await getCatalogue()
+  return cat.works.map((w) => ({params: {slug: w.slug}}))
+}
+
+const cat = await getCatalogue()
+const w = cat.works.find((x) => x.slug === Astro.params.slug) as Work
+const s = cat.series.find((x) => x.slug === w.series) as Series
+const wall = worksIn(cat, s.slug)
+const idx = wall.findIndex((x) => x.slug === w.slug)
+const nextOnWall = [1, 2, 3].map((k) => wall[(idx + k) % wall.length]).filter((x) => x && x.slug !== w.slug)
+const dark = isDark(s.wallColour)
+const size = sizeText(w)
+const enquire = enquireHref(cat.settings, w, workPath(w.slug), s.title)
+const available = isAvailable(w.status)
+const status =
+  w.status === 'available-price' && w.price ? `Available — ${naira(w.price)}` :
+  w.status === 'available-enquire' ? 'Available — price on request' :
+  w.status === 'sold' ? 'Sold' : 'Not for sale'
+
+// See it at scale: next to an A4 sheet (21 × 29.7 cm), same px per cm for both.
+const scale = w.widthCm && w.heightCm ? Math.min(6, 420 / Math.max(w.heightCm, 29.7), 520 / (w.widthCm + 21)) : 0
+const scaleM = w.widthCm ? Math.min(scale, 300 / (w.widthCm + 21)) : 0
+const cm = (wc: number, hc: number) => `--wc:${wc};--hc:${hc};--pc-d:${scale.toFixed(3)}px;--pc-m:${scaleM.toFixed(3)}px`
+const art = {w: (w.widthCm ?? 0) * scale}
+const yo = /Àsà|Adetokunbo/.test(w.title) ? 'yo' : undefined
+
+const description = `${w.title}${w.year ? `, ${w.year}` : ''} — ${w.medium.toLowerCase()}${size ? `, ${size}` : ''}. ${w.note ?? `From the series ${s.title} by Alabi Mubarak.`}`
+const imgUrl = w.image.kind === 'local' ? w.image.src.src : `${w.image.url}?w=1200&h=630&fit=fill&bg=${WALL[s.wallColour].includes('900') ? '0F2238' : 'F7F4EE'}`
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'VisualArtwork',
+  name: w.title,
+  creator: {'@type': 'Person', name: 'Alabi Mubarak'},
+  dateCreated: w.year ? String(w.year) : undefined,
+  artMedium: w.medium,
+  artform: 'Drawing',
+  width: w.widthCm ? {'@type': 'Distance', name: `${w.widthCm} cm`} : undefined,
+  height: w.heightCm ? {'@type': 'Distance', name: `${w.heightCm} cm`} : undefined,
+  image: new URL(imgUrl, Astro.site).toString(),
+  isPartOf: {'@type': 'CollectionPage', name: s.title, url: new URL(roomPath(s.slug), Astro.site).toString()},
+}
+---
+<Base title={`${w.title}${w.year ? `, ${w.year}` : ''} — Alabi Mubarak`} description={description} image={imgUrl} jsonld={jsonld}>
+  <div slot="header" class="w-headbg" style={`--wall:${WALL[s.wallColour]}`}>
+    <Header active="gallery" room={s.slug} here={w.title} dark={dark} />
+  </div>
+
+  <article class:list={['work', {dark}]} style={`--wall:${WALL[s.wallColour]}`}>
+    <div class="w-top">
+      <div class:list={['w-wall', {'on-dark': dark}]}>
+        <div class="w-rail" aria-hidden="true"></div>
+        <figure class="w-hang">
+          <svg class="w-wire" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M 0 40 L 50 0 L 100 40" /></svg>
+          <div class="w-img" style={`view-transition-name:w-${w.slug}`}>
+            <ArtImage pic={w.image} sizes="(min-width: 1100px) 34vw, 90vw" eager />
+          </div>
+        </figure>
+        <a class="small-caps w-back link-arrow" href={roomPath(s.slug)}>← back to <span lang={s.titleInYoruba ? 'yo' : undefined}>{s.title}</span></a>
+      </div>
+
+      <div class="w-info">
+        <svg class="w-pointer" viewBox="0 0 160 120" aria-hidden="true"><path pathLength="1" d="M 150 2 C 150 40 90 50 70 70 C 50 90 20 92 2 118" /></svg>
+        {w.labelNumber && <p class="w-no">{w.labelNumber}</p>}
+        <p class="small-caps w-artist">Alabi Mubarak — Lagos</p>
+        <h1 class="w-title" lang={yo}>{w.title}</h1>
+        <dl class="w-facts">
+          <div><dt class="small-caps">Medium</dt><dd>{w.medium}</dd></div>
+          <div><dt class="small-caps">Size</dt><dd>{size ?? 'To confirm'}</dd></div>
+          <div><dt class="small-caps">Year</dt><dd>{w.year ?? 'To confirm'}</dd></div>
+          <div><dt class="small-caps">Edition</dt><dd>{w.edition}</dd></div>
+          <div><dt class="small-caps">Status</dt><dd class:list={['w-status', {sold: w.status === 'sold', muted: w.status === 'not-for-sale'}]}>{status}</dd></div>
+        </dl>
+        <p class="w-note">{w.note ?? `From the series ${s.title}.`}</p>
+        <div class="w-actions">
+          <a class="btn btn-primary" href={enquire.href} rel="noopener">
+            {available ? `Enquire on ${enquire.label}` : `Ask about similar work`} <span aria-hidden="true">→</span>
+          </a>
+          <p class="caption">Opens {enquire.label} with a message about this work</p>
+          <a class="btn btn-ghost" href={`https://instagram.com/${cat.settings.instagram}`} rel="noopener">Ask on Instagram</a>
+        </div>
+      </div>
+    </div>
+
+    {scale > 0 && (
+      <section class="w-scale" aria-labelledby="scale-h">
+        <div class="wrap">
+          <p class="small-caps" style="color:var(--glow-600)">See it at scale</p>
+          <h2 id="scale-h" class="statement-l" style="color:var(--indigo-900)">Next to an A4 sheet</h2>
+          <p class="hand" style="margin-top:20px" aria-hidden="true">drawn to the same scale, from the real measurements</p>
+          <div class="w-scale-row" role="img" aria-label={`${w.title} is ${size}; an A4 sheet is 21 × 29.7 cm.`}>
+            <figure>
+              <div class="w-a4 cm" style={cm(21, 29.7)}></div>
+              <figcaption class="caption">A4</figcaption>
+            </figure>
+            <figure>
+              <div class="w-scaled cm" style={cm(w.widthCm!, w.heightCm!)}>
+                <ArtImage pic={{...w.image, alt: ''}} sizes={`${Math.ceil(art.w)}px`} widths={[320, 480]} />
+              </div>
+              <figcaption class="caption">{w.title} · {size}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {nextOnWall.length > 0 && (
+      <section class="w-next" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="small-caps"><a class="link-arrow" href={roomPath(s.slug)} style="color:var(--glow-600)">Next on the wall →</a></h2>
+          <ul>
+            {nextOnWall.map((n) => (
+              <li>
+                <a class="art" href={workPath(n.slug)} data-view>
+                  <div class="mount" style={`view-transition-name:w-${n.slug}`}><ArtImage pic={n.image} sizes="(min-width: 700px) 200px, 45vw" widths={[320, 480]} /></div>
+                  <span class="t">{n.title}</span>
+                  <span class="p">{priceLine(n)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .w-headbg { background: linear-gradient(90deg, var(--wall) 0 50%, var(--paper-0) 50%); }
+  .w-top { display: grid; grid-template-columns: 1fr 1fr; min-height: 900px; }
+  .w-wall { position: relative; background: var(--wall); display: grid; grid-template-rows: 1fr auto; padding: 0 56px 56px; margin-top: -110px; padding-top: 110px; }
+  .w-rail { position: absolute; left: 0; right: 0; top: 170px; height: 2px; background: var(--indigo-700); }
+  .w-rail::after { content: ''; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--indigo-900); }
+  .dark .w-rail { background: var(--gold-500); }
+  .dark .w-rail::after { background: var(--gold-200); }
+  .w-hang { position: relative; justify-self: center; align-self: start; margin-top: 120px; width: min(100%, 420px); }
+  .w-wire { position: absolute; left: -20%; width: 140%; height: 70px; top: -70px; overflow: visible; }
+  .w-wire path { fill: none; stroke: var(--indigo-700); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.7; }
+  .dark .w-wire path { stroke: var(--gold-500); }
+  .w-img :global(img) { width: 100%; height: auto; max-height: 620px; object-fit: contain; box-shadow: var(--shadow-art-lift); }
+  .w-back { align-self: end; text-decoration: none; color: var(--indigo-700); padding: 12px 0; }
+  .dark .w-back { color: var(--gold-200); }
+  .w-info { position: relative; padding: 70px 88px 80px 76px; max-width: 720px; }
+  .w-pointer { position: absolute; left: -70px; top: 30px; width: 160px; height: 120px; overflow: visible; }
+  .w-pointer path { fill: none; stroke: var(--glow-500); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s 400ms var(--ease-out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .w-no { font: 600 12px/1.5 var(--font-body); letter-spacing: 0.14em; color: var(--glow-600); }
+  .w-artist { color: var(--charcoal-500); margin-top: 2px; }
+  .w-title { font: 300 clamp(36px, 3.1vw, 44px)/1.2 var(--font-body); letter-spacing: -0.02em; color: var(--indigo-900); margin: 8px 0 24px; }
+  .w-facts { border-bottom: 1px solid var(--charcoal-900); }
+  .w-facts div { display: grid; grid-template-columns: 160px 1fr; align-items: baseline; border-top: 1px solid var(--charcoal-900); padding: 14px 0; }
+  .w-facts dt { color: var(--charcoal-500); }
+  .w-facts dd { font-size: 15px; }
+  .w-status { color: var(--glow-600); font-weight: 500; }
+  .w-status.sold::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--glow-500); margin-right: 8px; }
+  .w-status.muted { color: var(--charcoal-500); }
+  .w-note { margin-top: 24px; max-width: 46ch; }
+  .w-actions { display: grid; justify-items: start; gap: 12px; margin-top: 64px; }
+  .w-actions .caption { margin-bottom: 12px; }
+
+  .w-scale { background: var(--tint-scale); padding: 80px 0 96px; }
+  .w-scale-row { display: flex; align-items: flex-end; justify-content: center; gap: 32px; margin-top: 40px; min-height: 200px; }
+  .w-scale-row figure { display: grid; justify-items: center; gap: 10px; }
+  .cm { --pc: var(--pc-d); width: calc(var(--wc) * var(--pc)); height: calc(var(--hc) * var(--pc)); }
+  .w-a4 { border: 1.5px dashed var(--charcoal-900); background: var(--paper-0); }
+  .w-scaled { box-shadow: var(--shadow-art); background: var(--mount); }
+  .w-scaled :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .w-next { padding: 72px 0 96px; }
+  .w-next ul { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(auto-fill, 200px); gap: 64px; }
+  .w-next .t { display: block; margin-top: 16px; font-size: 15px; font-weight: 500; }
+  .w-next .p { display: block; font-size: 15px; color: var(--charcoal-500); }
+
+  @media (max-width: 1099px) {
+    .w-headbg { background: var(--wall); }
+    .w-top { grid-template-columns: 1fr; min-height: 0; }
+    .w-wall { padding: 110px var(--margin) 32px; }
+    .w-rail { top: 150px; }
+    .w-hang { margin-top: 90px; width: min(80%, 420px); }
+    .w-info { padding: 48px var(--margin) 64px; max-width: 720px; }
+    .w-pointer { display: none; }
+    .w-actions { margin-top: 40px; }
+  }
+  @media (max-width: 699px) {
+    .w-wall { padding-top: 64px; margin-top: -64px; }
+    .w-rail { top: 96px; }
+    .w-hang { margin-top: 70px; }
+    .w-facts div { grid-template-columns: 110px 1fr; }
+    .w-next ul { grid-template-columns: 1fr 1fr; gap: 32px 16px; }
+    .w-scale-row { gap: 16px; }
+    .cm { --pc: var(--pc-m); }
+  }
+</style>

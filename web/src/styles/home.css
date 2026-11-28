@@ -1,0 +1,131 @@
+/* Homepage. Desktop (≥1100px) reproduces the Figma frame exactly: every element carries its
+   Figma position (--x, --y, --w, --h, --fs) on a 1440-unit stage that scales with the window.
+   Below 1100px the same elements fall back into a single readable column. */
+
+.home { container-type: inline-size; }
+.h-sec { position: relative; background: var(--bg, var(--paper-0)); overflow: hidden; }
+.h-stage { position: relative; }
+.h-sec .deco { pointer-events: none; }
+
+/* type roles */
+.home .t-xl { font: 200 56px/0.92 var(--font-body); letter-spacing: -0.04em; color: var(--indigo-900); }
+.home .t-room { font: 900 76px/0.8 var(--font-display); letter-spacing: -0.01em; text-transform: uppercase; }
+.home .t-l { font: 300 30px/1.2 var(--font-body); letter-spacing: -0.02em; }
+.home .t-m { font: 300 22px/1.2 var(--font-body); letter-spacing: -0.02em; }
+.home .t-body { font: 400 16px/1.6 var(--font-body); letter-spacing: -0.005em; }
+.home .t-cap { font: 400 13px/1.5 var(--font-body); }
+.home .hand { font-size: 24px; }
+
+/* bits */
+.h-sec .rule { height: 2px; background: var(--rule, var(--indigo-700)); }
+.wash-wrap { position: relative; display: block; }
+.wash-wrap::after {
+  content: ''; position: absolute; inset: 0; background: rgba(247, 244, 238, 0.48);
+  transition: opacity 450ms ease-out; pointer-events: none;
+}
+.wash-wrap:hover::after, .wash-wrap:focus-visible::after, .wash-wrap.lit::after { opacity: 0; }
+.h-tile { display: grid; align-content: start; gap: 2px; padding: 17px 19px; text-decoration: none; border: 1px solid color-mix(in srgb, var(--indigo-900) 35%, transparent); background: var(--room); transition: filter 200ms; }
+.h-tile:hover { filter: brightness(1.04); outline: 2px solid var(--glow-600); outline-offset: -2px; }
+.h-tile .n { color: var(--glow-600); }
+.h-tile.dark { color: var(--paper-0); }
+.h-tile.dark .n { color: var(--gold-500); }
+.h-tile .tt { font: 500 17px/1.3 var(--font-body); letter-spacing: -0.01em; }
+.h-tile .mm { font-size: 13px; color: var(--charcoal-500); margin-top: 32px; }
+.h-tile.dark .mm { color: var(--indigo-200); }
+.h-facts { display: grid; }
+.h-facts div { display: grid; grid-template-columns: 244px 1fr; align-items: baseline; border-top: 1px solid var(--paper-0); padding: 16px 0 24px; }
+.h-facts dt { color: var(--indigo-200); }
+.h-facts dd { font: 500 20px/1.3 var(--font-body); letter-spacing: -0.01em; }
+.h-ring { border: var(--sw) solid var(--gold-500); border-radius: 50%; aspect-ratio: 1; }
+.h-art img { box-shadow: var(--shadow-art); transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+a.h-art:hover img, a.h-art:focus-visible img { transform: translateY(-6px); box-shadow: var(--shadow-art-lift); }
+a.h-art:focus-visible { outline: none; }
+a.h-art:focus-visible img { outline: 2px solid currentColor; outline-offset: 4px; }
+.h-art img { width: 100%; height: auto; }
+.h-mini { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: end; }
+.h-mini .tt { font: 500 15px/1.3 var(--font-body); }
+
+/* guestbook form */
+.gb-form { display: grid; gap: 8px; }
+.gb-field { display: grid; grid-template-columns: 220px 1fr; align-items: end; border-bottom: 1px solid var(--paper-0); padding: 18px 0 6px; }
+.gb-field.msg { grid-template-columns: 1fr; }
+.gb-field label { font: 400 30px/1.1 var(--font-hand); color: var(--paper-0); }
+.gb-field input, .gb-field textarea {
+  width: 100%; background: transparent; border: 0; color: var(--paper-0);
+  font: 500 18px/1.4 var(--font-body); padding: 6px 0; resize: vertical;
+}
+.gb-field textarea { min-height: 64px; }
+.gb-field input:focus-visible, .gb-field textarea:focus-visible { outline: none; }
+.gb-field:focus-within { border-bottom-color: var(--glow-300); box-shadow: 0 1px 0 var(--glow-300); }
+.gb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.gb-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 28px; }
+.gb-status { font-size: 15px; color: var(--gold-200); min-height: 1.5em; }
+.gb-form .err { color: var(--glow-300); font-size: 14px; grid-column: 1 / -1; }
+.gb-contacts { display: grid; gap: 18px; }
+.gb-contacts dt { color: var(--indigo-200); }
+.gb-contacts dd { font: 500 22px/1.3 var(--font-body); letter-spacing: -0.01em; }
+.gb-contacts a { text-decoration: none; }
+.gb-contacts a:hover { text-decoration: underline; }
+
+svg.pencil.d { display: none; }
+
+/* ───────── desktop: the Figma stage ───────── */
+@media (min-width: 1100px) {
+  .home { --u: calc(min(100cqw, 1440px) / 1440); }
+  .h-stage { width: calc(1440 * var(--u)); height: calc(var(--h) * var(--u)); margin-inline: auto; }
+  .h-stage .a {
+    position: absolute; margin: 0;
+    left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u));
+  }
+  .h-stage .a[style*='--hh'] { height: calc(var(--hh) * var(--u)); }
+  .h-stage .a[style*='--fs'], .h-stage [style*='--fs'] { font-size: calc(var(--fs) * var(--u)); }
+  .h-stage h1.split, .h-stage h2.split { position: static; }
+  .h-stage .split > span { white-space: nowrap; }
+  .h-art { z-index: 3; }
+  .h-art.under { z-index: 1; }
+  .h-art img { width: 100%; height: 100%; object-fit: contain; }
+  .h-art.fill img { object-fit: cover; }
+  .h-tile { height: calc(var(--hh) * var(--u)); }
+  .h-tile .mm { margin-top: calc(32 * var(--u)); }
+  svg.pencil.d { display: block; }
+  svg.pencil.m { display: none; }
+  .home .wash-wrap { height: 100%; }
+  .wash-wrap img { height: calc(400 * var(--u)) !important; }
+  .h-stage .lbl { margin-top: calc(20 * var(--u)); }
+  .h-mini { grid-template-columns: calc(160 * var(--u)) 1fr; }
+  .h-mini .h-art img { width: 100%; height: auto; }
+  .h-ctr { text-align: center; }
+}
+
+/* ───────── tablet and phone: one column ───────── */
+@media (max-width: 1099px) {
+  .h-stage { padding: 72px var(--margin) 88px; display: flex; flex-direction: column; gap: 24px; max-width: 760px; margin-inline: auto; }
+  .h-stage > .a { position: relative; z-index: 3; }
+  .h-sec .deco.a { display: none; }
+  .split > span { display: inline; }
+  .h-entrance .h-stage { padding-top: 120px; }
+  .h-art { max-width: 420px; }
+  .h-art.r { align-self: flex-end; }
+  .h-trip { display: grid; grid-template-columns: 1fr; gap: 32px; }
+  .h-halo { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .h-halo .h-art { max-width: none; }
+  .h-ring { display: none; }
+  .h-plan { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; margin: 0; }
+  .h-tile { min-height: 150px; }
+  .h-tile .mm { margin-top: auto; }
+  .h-facts div { grid-template-columns: 120px 1fr; }
+  .gb-field { grid-template-columns: 1fr; }
+  .gb-field label { font-size: 26px; }
+  .h-mini { grid-template-columns: 120px 1fr; }
+  .h-entrance .h-art { margin-top: 24px; }
+  .home .order-1 { order: -1; }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  .home .t-xl { font-size: 96px; }
+  .home .t-room { font-size: 120px; }
+  .home .t-l { font-size: 36px; }
+  .h-trip { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .h-halo { grid-template-columns: repeat(4, 1fr); }
+  .h-plan { grid-template-columns: 2fr 1fr 1fr; }
+}
+.gb-field input::placeholder { color: var(--indigo-200); font-weight: 400; font-size: 15px; }

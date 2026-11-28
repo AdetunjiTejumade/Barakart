@@ -1,0 +1,21 @@
+---
+import type {Work} from '../lib/types'
+import {metaLine, naira, statusText} from '../lib/content'
+
+interface Props {
+  work: Work
+  heading?: 'h3' | 'h4' | 'p'
+  compact?: boolean
+}
+const {work: w, heading = 'h3', compact = false} = Astro.props
+const st = statusText(w)
+const Tag = heading
+---
+<div class="label">
+  {!compact && w.labelNumber && <span class="no">{w.labelNumber}</span>}
+  {!compact && <span class="artist">Alabi Mubarak</span>}
+  <Tag class="title" lang={/Àsà|Adetokunbo/.test(w.title) ? 'yo' : undefined}>{w.title}</Tag>
+  {!compact && <span class="meta">{metaLine(w)}</span>}
+  {w.status === 'available-price' && w.price && <span class="price">{naira(w.price)}</span>}
+  <span class={`status ${st.kind}`}>{st.text}</span>
+</div>

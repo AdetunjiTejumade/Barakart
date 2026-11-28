@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro'
+import Header from '../components/Header.astro'
+---
+<Base title="Not on these walls — Alabi Mubarak" description="This page isn’t part of the exhibition.">
+  <Header slot="header" here="Somewhere new" />
+  <section class="wrap" style="padding-block:120px 160px;max-width:960px">
+    <p class="small-caps" style="color:var(--glow-600)">404 · Not on these walls</p>
+    <h1 class="statement-xl" style="color:var(--indigo-900);margin:16px 0 28px">This room is empty.</h1>
+    <p style="max-width:46ch;margin-bottom:40px">The page you were looking for may have moved, or the work has a new name. Every drawing is still in the gallery.</p>
+    <a class="btn btn-primary" href="/gallery">Go to the gallery →</a>
+    <p class="hand" style="margin-top:48px" aria-hidden="true">the line went this way ↗</p>
+  </section>
+</Base>

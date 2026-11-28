@@ -1,0 +1,38 @@
+---
+import ArtImage from './ArtImage.astro'
+import WallLabel from './WallLabel.astro'
+import type {Work} from '../lib/types'
+import {workPath} from '../lib/content'
+
+interface Props {
+  work: Work
+  /** CSS width of the frame, e.g. "232px" or "100%". */
+  width?: string
+  sizes?: string
+  label?: boolean
+  heading?: 'h3' | 'h4' | 'p'
+  compactLabel?: boolean
+  eager?: boolean
+  /** Show the drawing without the 4:5 mount (homepage compositions). */
+  open?: boolean
+  class?: string
+  link?: boolean
+  transition?: boolean
+}
+const {work, width = '100%', sizes = '(max-width: 699px) 45vw, 232px', label = false, heading, compactLabel, eager, open = false, link = true, transition = true} = Astro.props
+const Tag = link ? 'a' : 'div'
+---
+<Tag
+  class:list={['art', Astro.props.class]}
+  href={link ? workPath(work.slug) : undefined}
+  style={`width:${width}`}
+  data-status={work.status}
+  data-series={work.series}
+  data-view={link ? '' : undefined}
+  aria-label={link && !label ? `${work.title} — view work` : undefined}
+>
+  <div class:list={['mount', {open}]} style={transition ? `view-transition-name:w-${work.slug}` : undefined}>
+    <ArtImage pic={work.image} sizes={sizes} eager={eager} />
+  </div>
+  {label && <WallLabel work={work} heading={heading} compact={compactLabel} />}
+</Tag>

@@ -1,0 +1,259 @@
+---
+import Base from '../../layouts/Base.astro'
+import Header from '../../components/Header.astro'
+import Artwork from '../../components/Artwork.astro'
+import ArtImage from '../../components/ArtImage.astro'
+import '../../styles/room.css'
+import {getCatalogue, worksIn, roomStats, WALL, isDark, roomPath, workPath, two, metaLine} from '../../lib/content'
+import type {Series, Work} from '../../lib/types'
+
+export async function getStaticPaths() {
+  const cat = await getCatalogue()
+  return cat.series.map((s) => ({params: {slug: s.slug}}))
+}
+
+const cat = await getCatalogue()
+const {slug} = Astro.params
+const s = cat.series.find((x) => x.slug === slug) as Series
+const works = worksIn(cat, s.slug)
+const stats = roomStats(cat, s)
+const dark = isDark(s.wallColour)
+const total = cat.series.length
+const hero = works.find((w) => w.slug === s.openingWork) ?? works[0]
+const next = cat.series.find((x) => x.roomNumber === s.roomNumber + 1)
+const big = works.length <= 4
+
+// Walls: one per chapter, or one wall for the whole room.
+type Wall = {id: string; meta: string; heading: string; note?: string; works: Work[]}
+const walls: Wall[] = s.chapters.length
+  ? s.chapters.map((c) => {
+      const ws = works.filter((w) => w.chapter === c.numeral)
+      const nums = ws.map((w) => Number(w.labelNumber)).filter((n) => !Number.isNaN(n))
+      const media = [...new Set(ws.map((w) => w.medium.replace('hand-toned', 'toned').replace('Charcoal and pastel', 'Pastel')))]
+      return {
+        id: `wall-${c.numeral}`,
+        meta: `Chapter ${c.numeral} · ${media[0] ?? ''}${nums.length ? ` · Studies ${Math.min(...nums)}–${Math.max(...nums)}` : ''}`,
+        heading: c.name,
+        note: c.note,
+        works: ws,
+      }
+    })
+  : [{id: 'wall', meta: s.wallMeta ?? `${works.length} works`, heading: s.wallHeading ?? s.title, note: s.wallNote, works}]
+
+// Halo geometry: 8 places on a ring around the centre (percent of the wall's width and height).
+const ringPos = works.map((_, i) => {
+  const a = (i / works.length) * Math.PI * 2
+  return {dx: (Math.sin(a) * 33.5).toFixed(2), dy: (-Math.cos(a) * 39.5).toFixed(2)}
+})
+
+const lines = s.displayLines ?? [s.title]
+const title = `${s.title} — Alabi Mubarak`
+const ogImage = hero ? (hero.image.kind === 'local' ? hero.image.src.src : `${hero.image.url}?w=1200&h=630&fit=fill`) : undefined
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: s.title,
+  description: s.statement,
+  author: {'@type': 'Person', name: 'Alabi Mubarak'},
+  hasPart: works.map((w) => ({'@type': 'VisualArtwork', name: w.title, url: new URL(workPath(w.slug), Astro.site).toString()})),
+}
+---
+<Base title={title} description={s.statement ?? `${s.title}, a room of drawings by Alabi Mubarak.`} image={ogImage} jsonld={jsonld}>
+  <div slot="header" style={`background:${WALL[s.wallColour]}`}>
+    <Header active="gallery" room={s.slug} here={s.title} dark={dark} />
+  </div>
+
+  <div class:list={['room', `m-${s.moment}`, {dark}]} style={`--wall:${WALL[s.wallColour]}`} data-room-page>
+    <section class:list={['r-intro', {'on-dark': dark}]} aria-labelledby="room-title">
+      <svg class="r-line" viewBox="0 0 500 820" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M 470 0 C 500 60 420 90 380 110 M 380 110 C 300 160 330 400 320 560 C 312 690 140 760 100 820" />
+      </svg>
+      <div class="wrap">
+        <div>
+          <p class="small-caps r-crumb"><a href="/gallery">Gallery</a> · Room {two(s.roomNumber)} of {two(total)}</p>
+          <h1 id="room-title" class="room-name" lang={s.titleInYoruba ? 'yo' : undefined} style="view-transition-name:room-title">
+            <span class="sr-only">{s.title}</span>
+            <span aria-hidden="true">{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+          </h1>
+          {s.statement && <p class="statement-m r-statement">{s.statement}</p>}
+          {s.statementIsPlaceholder && <p class="placeholder-note">(placeholder — to be replaced with the artist’s own words about this series)</p>}
+          <dl class="r-stats">
+            <div><dt class="small-caps" style="order:2">works</dt><dd><b>{stats.count}</b></dd></div>
+            <div><dt class="small-caps" style="order:2">year</dt><dd><b>{s.year ?? '—'}</b></dd></div>
+            <div><dt class="small-caps" style="order:2">available</dt><dd><b>{stats.availableText}</b></dd></div>
+          </dl>
+        </div>
+        {hero && (
+          <figure class="r-hero">
+            <Artwork work={hero} open eager sizes="(min-width: 1100px) 400px, 90vw" transition={false} />
+            <figcaption>{hero.title} — {hero.medium.toLowerCase()}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+
+    {s.chapters.length > 0 && (
+      <nav class="r-bar" aria-label="Chapters">
+        <div class="wrap">
+          <ol>
+            {walls.map((w, i) => (
+              <li><a href={`#${w.id}`} data-chapter-link><b>{s.chapters[i].numeral}</b> <span class="small-caps">{w.heading.replace(', larger', '')} · {w.works.length}</span></a></li>
+            ))}
+          </ol>
+          {stats.availableText !== '—' && (
+            <button class="toggle small-caps" type="button" aria-pressed="false" data-available-toggle><i aria-hidden="true"></i>Available only</button>
+          )}
+        </div>
+      </nav>
+    )}
+
+    {s.moment === 'halo' ? (
+      <section class="r-wall" aria-labelledby="wall-h">
+        <div class="r-rail"></div>
+        <div class="wrap">
+          <div class="r-wall-head" style="padding-top:40px">
+            <div>
+              <p class="small-caps meta">{walls[0].meta}</p>
+              <h2 id="wall-h" class="statement-l">{walls[0].heading}</h2>
+            </div>
+            {walls[0].note && <p class="hand" aria-hidden="true">{walls[0].note}</p>}
+          </div>
+          <div class="halo" data-halo>
+            <div class="ring-line" style="width:68%;aspect-ratio:1"></div>
+            <div class="ring-line" style="width:56%;aspect-ratio:1"></div>
+            <div class="centre" aria-live="polite">
+              {works.map((w, i) => (
+                <figure hidden={i !== 0} data-centre={i}>
+                  <Artwork work={w} sizes="(min-width: 1100px) 304px, 80vw" />
+                  <figcaption>
+                    <p class="t">{w.title}</p>
+                    <p class="s">{metaLine(w)}</p>
+                    <a class="small-caps v link-arrow" href={workPath(w.slug)}>View work →</a>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <div role="radiogroup" aria-label="Choose a work to bring to the centre">
+              {works.map((w, i) => (
+                <button class="h-item" type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} aria-label={w.title} data-i={i} style={`--dx:${ringPos[i].dx};--dy:${ringPos[i].dy}`}>
+                  <ArtImage pic={w.image} sizes="(min-width: 1100px) 136px, 136px" widths={[160, 320]} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <h3 class="small-caps" style="text-align:center;margin-top:72px;color:var(--indigo-200)">Wall key</h3>
+          <ol class="wall-key">
+            {works.map((w) => (
+              <li><a href={workPath(w.slug)}>{w.title}</a>{w.title.startsWith('Untitled') && <span class="small-caps">title to confirm</span>}</li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ) : (
+      walls.map((wall, wi) => (
+        <section class="r-wall" id={wall.id} aria-labelledby={`${wall.id}-h`}>
+          <div class="r-rail"></div>
+          <div class="wrap">
+            <div class="r-wall-head" style="padding-top:40px">
+              <div>
+                <p class="small-caps meta">{wall.meta}</p>
+                <h2 id={`${wall.id}-h`} class="statement-l">{wall.heading}</h2>
+              </div>
+              {wall.note && <p class="hand" aria-hidden="true">{wall.note}</p>}
+            </div>
+            <div class:list={['r-hang', {big}]}>
+              {wall.works.map((w, i) => (
+                <Artwork work={w} label heading="h3" sizes={big ? '(min-width: 700px) 300px, 280px' : '(min-width: 700px) 232px, 45vw'} eager={wi === 0 && i < 2 && !hero} class="settle" />
+              ))}
+            </div>
+          </div>
+        </section>
+      ))
+    )}
+
+    <section class="r-next" aria-labelledby="next-h">
+      <div class="wrap">
+        {next ? (
+          <>
+            <h2 id="next-h" class="small-caps">Next room →</h2>
+            <a class="big" href={roomPath(next.slug)} lang={next.titleInYoruba ? 'yo' : undefined}>{next.title}</a>
+            <a class="btn btn-ghost" href={roomPath(next.slug)}>Enter the room →</a>
+          </>
+        ) : (
+          <>
+            <h2 id="next-h" class="small-caps">The end of the visit →</h2>
+            <a class="big" href="/#guestbook">Sign the guestbook</a>
+            <a class="btn btn-ghost" href="/gallery">Back to the gallery</a>
+          </>
+        )}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Available only
+    const toggle = document.querySelector<HTMLButtonElement>('[data-available-toggle]')
+    const page = document.querySelector<HTMLElement>('[data-room-page]')
+    toggle?.addEventListener('click', () => {
+      const on = toggle.getAttribute('aria-pressed') !== 'true'
+      toggle.setAttribute('aria-pressed', String(on))
+      page?.toggleAttribute('data-only-available', on)
+    })
+
+    // Chapter bar: underline the chapter in view.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]')]
+    if (links.length) {
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => {
+          if (!e.isIntersecting) return
+          links.forEach((a) => a.classList.toggle('on', a.hash === `#${e.target.id}`))
+        })
+      }, {rootMargin: '-40% 0px -55% 0px'})
+      links.forEach((a) => { const t = document.querySelector(a.hash); if (t) io.observe(t) })
+    }
+
+    // Works settle onto the wall in reading order, once; daylight works step out of the wash on touch screens.
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const touch = !matchMedia('(hover: hover)').matches
+    const arts = [...document.querySelectorAll<HTMLElement>('.r-hang .art')]
+    if (!reduce || touch) {
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => {
+          if (!e.isIntersecting) return
+          const el = e.target as HTMLElement
+          if (!reduce) el.classList.add('in-view')
+          if (touch) setTimeout(() => el.classList.add('lit'), 500)
+          io.unobserve(el)
+        })
+      }, {rootMargin: '0px 0px -20% 0px'})
+      arts.forEach((a) => {
+        a.style.setProperty('--i', String([...a.parentElement!.children].indexOf(a) % 5))
+        io.observe(a)
+      })
+    }
+
+    // Halo: a radio group. Click or arrow keys bring a work to the centre.
+    const halo = document.querySelector<HTMLElement>('[data-halo]')
+    if (halo) {
+      const items = [...halo.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+      const centres = [...halo.querySelectorAll<HTMLElement>('[data-centre]')]
+      const select = (i: number, focus = false) => {
+        items.forEach((b, j) => {
+          b.setAttribute('aria-checked', String(i === j))
+          b.tabIndex = i === j ? 0 : -1
+        })
+        centres.forEach((c, j) => (c.hidden = i !== j))
+        if (focus) items[i].focus()
+      }
+      items.forEach((b, i) => {
+        b.addEventListener('click', () => select(i))
+        b.addEventListener('keydown', (e) => {
+          const n = items.length
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select((i + 1) % n, true) }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select((i - 1 + n) % n, true) }
+          if (e.key === 'Enter') { location.href = centres[i].querySelector('a')!.href }
+        })
+      })
+    }
+  </script>
+</Base>

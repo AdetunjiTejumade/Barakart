@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro'
+import Header from '../components/Header.astro'
+import Artwork from '../components/Artwork.astro'
+import ArtImage from '../components/ArtImage.astro'
+import {getCatalogue, roomStats, worksIn, WALL, isDark, roomPath, two, nairaShort, priceLine} from '../lib/content'
+
+const cat = await getCatalogue()
+const plan = [1, 2, 3, 6, 5, 4].map((n) => cat.series.find((s) => s.roomNumber === n)).filter((s) => !!s)
+const all = cat.series.flatMap((s) => worksIn(cat, s.slug))
+const anyPriced = all.some((w) => w.status === 'available-price')
+---
+<Base title="Everything — Alabi Mubarak" description="Six series, six rooms: every drawing by Alabi Mubarak, by room or all at once.">
+  <Header slot="header" active="gallery" here="Gallery" />
+
+  <section class="g-hero wrap" aria-labelledby="g-title">
+    <div>
+      <p class="small-caps" style="color:var(--glow-600)">The Gallery</p>
+      <h1 id="g-title" class="g-h1">Six series,<br />six rooms.</h1>
+    </div>
+    <p class="g-side">Every series is a room. Hover a room to look in; click to enter.</p>
+  </section>
+
+  <section class="g-plan wrap" aria-label="Floor plan of the rooms">
+    <p class="hand g-entrance" aria-hidden="true">Entrance ↓</p>
+    <p class="hand g-every" aria-hidden="true">one room for every series</p>
+    <ol class="g-grid">
+      {plan.map((s, i) => {
+        const st = roomStats(cat, s)
+        const ws = worksIn(cat, s.slug)
+        const opening = ws.find((w) => w.slug === s.openingWork) ?? ws[0]
+        const peek = [opening, ...ws.filter((w) => w !== opening)].filter(Boolean).slice(0, 3)
+        const price = st.min ? ` · ${nairaShort(st.min)}${st.max !== st.min ? ` – ${nairaShort(st.max!).replace('₦', '')}` : ''}` : ''
+        const meta = `${st.count} works${s.year ? ` · ${s.year}` : ''}${st.availableText !== '—' ? ` · ${st.available} available` : ''}`
+        return (
+          <li class:list={['g-cell', `c${i}`]}>
+            <a class:list={['g-room', {dark: isDark(s.wallColour), wide: i === 0 || i === 3}]} href={roomPath(s.slug)} style={`--room:${WALL[s.wallColour]}`}>
+              <span class="small-caps n">Room {two(s.roomNumber)}</span>
+              <span class="t" lang={s.titleInYoruba ? 'yo' : undefined}>{s.title.replace(' (Culture)', '')}</span>
+              <span class="m">{meta}</span>
+              {(i === 0) && (
+                <span class="strip" aria-hidden="true">
+                  {ws.slice(0, 8).map((w) => <ArtImage pic={{...w.image, alt: ''}} sizes="40px" widths={[80]} />)}
+                </span>
+              )}
+              <span class="enter" aria-hidden="true">Enter</span>
+              <span class="peek" aria-hidden="true">
+                <span class="pk-imgs">{peek.map((w) => <ArtImage pic={{...w.image, alt: ''}} sizes="80px" widths={[160]} />)}</span>
+                <span class="pk-t">{s.title}</span>
+                <span class="pk-m">{st.count} works{st.availableText !== '—' ? ` · ${st.available} available` : ''}{price}</span>
+                {s.blurb && <span class="pk-b">{s.blurb}</span>}
+                <span class="small-caps pk-e">Enter the room →</span>
+              </span>
+            </a>
+          </li>
+        )
+      })}
+    </ol>
+    <svg class="g-route" viewBox="0 0 1328 400" preserveAspectRatio="none" aria-hidden="true">
+      <path pathLength="1" d="M 60 0 C 60 60 120 100 330 100 C 560 100 700 80 960 140 C 1200 190 1260 220 1240 280 C 1220 340 1000 300 760 300 C 520 300 300 290 220 330 C 150 365 140 390 135 400" />
+    </svg>
+    <p class="caption g-hint">hover a room to look in · click to enter · the line is the suggested route</p>
+  </section>
+
+  <section class="g-all wrap" id="every-work" aria-labelledby="all-h" data-gallery>
+    <h2 id="all-h" class="statement-l">Or see every work at once</h2>
+    <div class="g-filters">
+      <div class="g-chips" role="group" aria-label="Show works from">
+        <button type="button" class="chip" aria-pressed="true" data-filter="">All works</button>
+        {cat.series.map((s) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={s.slug} lang={s.titleInYoruba ? 'yo' : undefined}>{s.title.replace(' (Culture)', '')}</button>
+        ))}
+      </div>
+      {anyPriced && <button class="toggle small-caps" type="button" aria-pressed="false" data-available-toggle><i aria-hidden="true"></i>Available only</button>}
+    </div>
+    <p class="caption" aria-live="polite" data-count>{all.length} works</p>
+    <ul class="g-works">
+      {all.map((w) => (
+        <li data-series={w.series} data-status={w.status}>
+          <Artwork work={w} sizes="(min-width: 1100px) 184px, (min-width: 700px) 30vw, 45vw" />
+          <p class="g-t" lang={/Àsà|Adetokunbo/.test(w.title) ? 'yo' : undefined}>{w.title}</p>
+          <p class:list={['g-p', {sold: w.status === 'sold'}]}>{priceLine(w)}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <script>
+    const root = document.querySelector<HTMLElement>('[data-gallery]')!
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')]
+    const toggle = root.querySelector<HTMLButtonElement>('[data-available-toggle]')
+    const items = [...root.querySelectorAll<HTMLElement>('.g-works > li')]
+    const count = root.querySelector<HTMLElement>('[data-count]')!
+    let series = new URLSearchParams(location.search).get('series') ?? ''
+    let onlyAvailable = false
+    const apply = () => {
+      let n = 0
+      items.forEach((li) => {
+        const show = (!series || li.dataset.series === series) && (!onlyAvailable || /^available/.test(li.dataset.status!))
+        li.hidden = !show
+        if (show) n++
+      })
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === series)))
+      count.textContent = `${n} work${n === 1 ? '' : 's'}`
+    }
+    chips.forEach((c) => c.addEventListener('click', () => { series = c.dataset.filter ?? ''; apply() }))
+    toggle?.addEventListener('click', () => {
+      onlyAvailable = !onlyAvailable
+      toggle.setAttribute('aria-pressed', String(onlyAvailable))
+      apply()
+    })
+    if (series) apply()
+  </script>
+</Base>
+
+<style>
+  .g-hero { display: grid; grid-template-columns: 1fr 300px; align-items: end; gap: 40px; padding-top: 60px; }
+  .g-h1 { font: 200 clamp(56px, 7.4vw, 106px)/0.95 var(--font-body); letter-spacing: -0.04em; color: var(--indigo-900); margin-top: 14px; }
+  .g-side { margin-bottom: 20px; }
+
+  .g-plan { position: relative; padding-top: 120px; padding-bottom: 40px; }
+  .g-entrance { position: absolute; left: 112px; top: 64px; }
+  .g-every { position: absolute; right: 190px; top: 70px; transform: rotate(3deg); font-size: 22px; }
+  .g-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 290px; border: 1.5px solid var(--charcoal-900); background: var(--charcoal-900); gap: 1.5px; }
+  .g-cell { position: relative; }
+  .g-room { position: relative; display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 22px 22px; text-decoration: none; background: var(--room); color: var(--charcoal-900); }
+  .g-room.dark { color: var(--paper-0); }
+  .g-room .n { color: var(--glow-600); }
+  .g-room.dark .n { color: var(--gold-500); }
+  .g-room .t { font: 500 clamp(18px, 1.5vw, 22px)/1.3 var(--font-body); letter-spacing: -0.01em; max-width: 300px; }
+  .g-room .m { font-size: 13px; color: var(--charcoal-500); margin-top: 24px; }
+  .g-room.dark .m { color: var(--indigo-200); }
+  .g-room .strip { display: flex; gap: 10px; margin-top: auto; }
+  .g-room .strip :global(img) { width: 28px; height: 36px; object-fit: cover; box-shadow: 0 4px 10px rgba(13, 13, 38, 0.2); }
+  .g-room .enter {
+    position: absolute; right: 26%; top: 34px; width: 88px; height: 88px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--glow-600); color: var(--paper-0);
+    font: 600 12px/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0; scale: 0.8; transition: opacity 200ms, scale 200ms var(--ease-out);
+  }
+  .g-room:not(.wide) .enter { right: 22px; }
+  .g-room:hover .enter, .g-room:focus-visible .enter { opacity: 1; scale: 1; }
+  .g-room:hover, .g-room:focus-visible { outline: 2px solid var(--glow-600); outline-offset: -2px; z-index: 3; }
+  .peek {
+    position: absolute; z-index: 5; left: calc(100% - 140px); top: 10px; width: 280px;
+    display: grid; gap: 4px; padding: 14px; background: var(--paper-0); color: var(--charcoal-900);
+    border-radius: 4px; box-shadow: 0 18px 40px rgba(13, 13, 38, 0.22);
+    opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity 200ms, translate 200ms var(--ease-out);
+  }
+  .c2 .peek, .c5 .peek { left: auto; right: calc(100% - 120px); }
+  .c3 .peek, .c4 .peek, .c5 .peek { top: auto; bottom: 10px; }
+  .g-room:hover .peek, .g-room:focus-visible .peek { opacity: 1; translate: 0 0; }
+  .pk-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .pk-imgs :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .pk-t { font: 500 17px/1.3 var(--font-body); }
+  .pk-m { font-size: 12px; color: var(--charcoal-500); }
+  .pk-b { font-size: 13px; margin-top: 6px; }
+  .pk-e { color: var(--glow-600); margin-top: 8px; }
+  .g-route { position: absolute; left: var(--margin); right: var(--margin); top: 100px; width: calc(100% - 2 * var(--margin)); height: 620px; pointer-events: none; overflow: visible; z-index: 4; }
+  .g-route path { fill: none; stroke: var(--glow-500); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: route 3s 400ms var(--ease-out) forwards; }
+  @keyframes route { to { stroke-dashoffset: 0; } }
+  .g-hint { margin-top: 16px; }
+
+  .g-all { padding-top: 100px; padding-bottom: 120px; }
+  .g-all h2 { color: var(--indigo-900); }
+  .g-filters { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin: 32px 0 12px; }
+  .g-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 40px; padding: 0 16px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--charcoal-900) 30%, transparent); background: transparent; cursor: pointer; font-size: 14px; }
+  .chip[aria-pressed='true'] { background: var(--indigo-900); color: var(--paper-0); border-color: var(--indigo-900); }
+  .chip:hover { border-color: var(--charcoal-900); }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; cursor: pointer; min-height: 44px; }
+  .toggle i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor; }
+  .toggle[aria-pressed='true'] i { background: var(--glow-500); border-color: var(--glow-500); }
+  .g-works { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 184px)); justify-content: space-between; gap: 72px 48px; }
+  .g-works li[hidden] { display: none; }
+  .g-t { font: 500 15px/1.3 var(--font-body); margin-top: 18px; }
+  .g-p { font-size: 15px; color: var(--charcoal-500); }
+  .g-p.sold::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--glow-500); margin-right: 8px; }
+
+  @media (max-width: 1099px) {
+    .g-hero { grid-template-columns: 1fr; }
+    .g-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 200px; }
+    .g-grid .c0, .g-grid .c3 { grid-column: span 2; }
+    .peek, .g-room .enter, .g-route, .g-every { display: none; }
+    .g-works { grid-template-columns: repeat(3, 1fr); gap: 48px 24px; }
+  }
+  @media (max-width: 699px) {
+    .g-plan { padding-top: 72px; }
+    .g-entrance { left: var(--margin); top: 28px; }
+    .g-grid { grid-auto-rows: minmax(150px, auto); }
+    .g-works { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
+  }
+</style>

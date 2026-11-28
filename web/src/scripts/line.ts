@@ -1,0 +1,129 @@
+/**
+ * The pencil line: one SVG path per section, drawn with stroke-dashoffset as the visitor scrolls.
+ * Reference build: the “pencil line” motion study. Numbers carried over from it:
+ *  - the pen follows a point 62% down the screen (70% on phones)
+ *  - drawn += (target − drawn) · (1 − 0.86^(dt/16.7)); the target never goes back
+ *  - a running maximum of y lets loops draw whole
+ *  - the signature (“Mubarak”) writes at no more than 0.75 px per ms
+ *  - reduced motion: the line is simply there, complete, with no pen tip
+ */
+type Line = {
+  p: SVGPathElement
+  len: number
+  rm: number[] // running max of page y at N+1 samples
+  N: number
+  drawn: number
+  target: number
+  sig?: number // length where the signature starts
+  pageXY: (l: number) => [number, number]
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const NS = 'http://www.w3.org/2000/svg'
+let lines: Line[] = []
+const nib = document.createElement('div')
+nib.className = 'nib'
+nib.setAttribute('aria-hidden', 'true')
+document.body.append(nib)
+
+function visible(p: SVGPathElement) {
+  return (p.closest('svg') as SVGSVGElement).getBoundingClientRect().width > 0
+}
+
+function measure() {
+  const old = new Map(lines.map((o) => [o.p, o]))
+  lines = [...document.querySelectorAll<SVGPathElement>('svg.pencil path')].filter(visible).map((p) => {
+    const len = p.getTotalLength()
+    const N = Math.max(60, Math.min(600, Math.round(len / 4)))
+    const ctm = () => p.getScreenCTM()!
+    const pageXY = (l: number): [number, number] => {
+      const pt = p.getPointAtLength(l)
+      const m = ctm()
+      return [m.a * pt.x + m.c * pt.y + m.e + scrollX, m.b * pt.x + m.d * pt.y + m.f + scrollY]
+    }
+    const rm: number[] = []
+    let mx = -Infinity
+    for (let i = 0; i <= N; i++) {
+      mx = Math.max(mx, pageXY((len * i) / N)[1])
+      rm.push(mx)
+    }
+    p.style.strokeDasharray = String(len)
+    let sig: number | undefined
+    const prefix = p.dataset.sigPrefix
+    if (prefix) {
+      const tmp = document.createElementNS(NS, 'path')
+      tmp.setAttribute('d', prefix)
+      p.parentNode!.appendChild(tmp)
+      sig = tmp.getTotalLength()
+      tmp.remove()
+    }
+    const prev = old.get(p)
+    const keep = prev ? Math.min(1, prev.drawn / prev.len) : 0
+    return {p, len, rm, N, drawn: keep * len, target: keep * len, sig, pageXY}
+  })
+}
+
+function lenAt(o: Line, anchor: number) {
+  if (anchor < o.rm[0]) return 0
+  let lo = 0, hi = o.N
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (o.rm[mid] <= anchor) lo = mid
+    else hi = mid - 1
+  }
+  return (o.len * lo) / o.N
+}
+
+let last = performance.now()
+let idle = 0
+function tick(now: number) {
+  const dt = Math.min(64, now - last)
+  last = now
+  const anchor = scrollY + innerHeight * (innerWidth < 600 ? 0.7 : 0.62)
+  let tip: Line | undefined
+  for (const o of lines) {
+    if (reduce.matches) {
+      o.drawn = o.target = o.len
+    } else {
+      o.target = Math.max(o.target, lenAt(o, anchor))
+      const d = o.target - o.drawn
+      if (d > 0.3) {
+        let step = d * (1 - Math.pow(0.86, dt / 16.7))
+        if (o.sig != null && o.drawn >= o.sig - 1) step = Math.min(step, 0.75 * dt)
+        o.drawn += step
+        tip = o
+      } else o.drawn = o.target
+    }
+    o.p.style.strokeDashoffset = String(Math.max(0, o.len - o.drawn))
+  }
+  if (tip && !reduce.matches) {
+    const [x, y] = tip.pageXY(tip.drawn)
+    nib.style.translate = `${x - scrollX}px ${y - scrollY}px`
+    nib.style.opacity = '1'
+    idle = 0
+  } else {
+    idle += dt
+    if (idle > 120) nib.style.opacity = '0'
+  }
+  requestAnimationFrame(tick)
+}
+
+// Arriving mid-page (a link, a refresh) shows everything above already drawn — no replay.
+function start() {
+  measure()
+  const anchor = scrollY + innerHeight * 0.62
+  for (const o of lines) {
+    if (o.rm[o.N] < scrollY) o.drawn = o.target = o.len
+    else o.drawn = o.target = Math.min(lenAt(o, anchor), lenAt(o, scrollY))
+  }
+  requestAnimationFrame(tick)
+}
+
+let t: number | undefined
+addEventListener('resize', () => {
+  clearTimeout(t)
+  t = window.setTimeout(measure, 150)
+})
+document.fonts?.ready.then(() => measure())
+addEventListener('load', () => measure())
+start()

@@ -1,0 +1,58 @@
+---
+import {Picture} from 'astro:assets'
+import type {Pic} from '../lib/types'
+
+interface Props {
+  pic: Pic
+  /** CSS `sizes` for the slot the image fills. */
+  sizes: string
+  widths?: number[]
+  eager?: boolean
+  class?: string
+  style?: string
+}
+const {pic, sizes, eager = false, class: cls, style} = Astro.props
+const widths = Astro.props.widths ?? [320, 480, 640, 960, 1280, 1600]
+const loading = eager ? 'eager' : 'lazy'
+const fetchpriority = eager ? 'high' : undefined
+
+let sanity: {srcset: string; src: string; w: number; h: number} | undefined
+if (pic.kind === 'sanity') {
+  const ws = widths.filter((w) => w <= pic.width).concat(widths.some((w) => w > pic.width) ? [pic.width] : [])
+  sanity = {
+    srcset: ws.map((w) => `${pic.url}?w=${w}&auto=format&fit=max&q=80 ${w}w`).join(', '),
+    src: `${pic.url}?w=960&auto=format&fit=max&q=80`,
+    w: pic.width,
+    h: pic.height,
+  }
+}
+const localWidths = pic.kind === 'local' ? widths.filter((w) => w <= pic.src.width).concat([pic.src.width]) : []
+---
+{pic.kind === 'local' ? (
+  <Picture
+    src={pic.src}
+    alt={pic.alt}
+    formats={['avif', 'webp']}
+    widths={[...new Set(localWidths)]}
+    sizes={sizes}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    class={cls}
+    style={style}
+  />
+) : (
+  <img
+    src={sanity!.src}
+    srcset={sanity!.srcset}
+    sizes={sizes}
+    width={sanity!.w}
+    height={sanity!.h}
+    alt={pic.alt}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    class={cls}
+    style={[pic.lqip ? `background:url(${pic.lqip}) center/contain no-repeat` : '', style ?? ''].join(';')}
+  />
+)}

@@ -1,0 +1,19 @@
+---
+import {getCatalogue} from '../lib/content'
+const {settings} = await getCatalogue()
+const year = new Date().getFullYear()
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="q">Questions about a work?</p>
+    <p class="contacts">
+      <a href={`mailto:${settings.email}`}>{settings.email}</a>
+      <span aria-hidden="true">·</span>
+      <a href={`https://instagram.com/${settings.instagram}`}>Instagram @{settings.instagram}</a>
+      <span aria-hidden="true">·</span>
+      <span>Lagos</span>
+      {settings.catalogueUrl && (<><span aria-hidden="true">·</span><a href={settings.catalogueUrl}>Download catalogue</a></>)}
+    </p>
+    <p class="copy small-caps">© {year} Alabi Mubarak — all works © the artist</p>
+  </div>
+</footer>

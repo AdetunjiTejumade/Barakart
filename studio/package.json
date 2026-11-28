@@ -1,0 +1,24 @@
+{
+  "name": "barakart-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sanity Studio for barakart — Alabi Mubarak's online exhibition",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sanity/orderable-document-list": "^2.0.31",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.25.0",
+    "styled-components": "^6.1.15"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

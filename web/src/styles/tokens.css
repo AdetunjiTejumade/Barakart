@@ -1,0 +1,48 @@
+/* Design tokens — one-to-one with the Figma variables (glow/600 → --glow-600).
+   No other colours, fonts or sizes should appear in the code. */
+:root {
+  /* colour */
+  --paper-0: #f7f4ee;
+  --indigo-900: #0f2238;
+  --indigo-700: #283f7c;
+  --indigo-200: #a9bbdd;
+  --glow-500: #c94a62;
+  --glow-600: #9e2c45;
+  --glow-300: #ee9aa6;
+  --gold-500: #c9a23a;
+  --gold-200: #e2c27e;
+  --charcoal-900: #1b1916;
+  --charcoal-500: #5a544b;
+  --kraft: #c99655;
+
+  /* room walls */
+  --tint-blue: #d6ddf0;
+  --tint-daylight: #dce6ec;
+  --tint-adetokunbo: #f3d3a6;
+  --tint-asa: #f1dca0;
+  --tint-maiden-blue: #c9d3f0;
+  --tint-red: #f1cbc3;
+  --tint-scale: #efe0c2;
+
+  /* type */
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+
+  /* space */
+  --margin: 56px;
+  --radius: 8px;
+  --shadow-art: 0 12px 30px rgba(13, 13, 38, 0.2);
+  --shadow-art-lift: 0 20px 40px rgba(13, 13, 38, 0.26);
+  --mount: color-mix(in srgb, var(--charcoal-900) 6%, var(--paper-0));
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 1099px) {
+  :root { --margin: 48px; }
+}
+@media (max-width: 699px) {
+  :root { --margin: 20px; }
+}

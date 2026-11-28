@@ -1,0 +1,97 @@
+---
+import {getCatalogue} from '../lib/content'
+
+interface Props {
+  at: (x: number, y: number, w: number, o?: {h?: number; fs?: number}) => string
+  h: number
+  line: string
+  transform: string
+  sigPrefix: string
+  mobile: string
+}
+const {at, h, line, transform, sigPrefix, mobile} = Astro.props
+const {settings} = await getCatalogue()
+const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined
+const year = new Date().getFullYear()
+---
+<section class="h-sec on-dark" id="guestbook" style="--bg:var(--indigo-900)" aria-labelledby="h-gb">
+  <div class="h-stage" style={`--h:${h}`}>
+    <p class="a small-caps" style={at(56, 96, 80) + ';color:var(--gold-200)'}>Exit</p>
+    <h2 id="h-gb" class="a t-room" style={at(48, 120, 1100, {fs: 190}) + ';color:var(--paper-0)'}>The Guestbook</h2>
+
+    <form class="a gb-form" style={at(56, 404, 700)} method="post" action="/api/guestbook" data-guestbook data-email={settings.email} novalidate>
+      <div class="gb-field">
+        <label for="gb-name">Your name</label>
+        <input id="gb-name" name="name" autocomplete="name" required maxlength="80" aria-describedby="gb-name-err" />
+        <p class="err" id="gb-name-err" hidden>Please add your name.</p>
+      </div>
+      <div class="gb-field">
+        <label for="gb-email">Your email <span class="sr-only">(optional, only if you'd like a reply)</span></label>
+        <input id="gb-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="optional — for a reply" />
+      </div>
+      <div class="gb-field msg">
+        <label for="gb-msg">Leave a note — or ask about a work</label>
+        <textarea id="gb-msg" name="message" required maxlength="1500" rows="2" aria-describedby="gb-msg-err"></textarea>
+        <p class="err" id="gb-msg-err" hidden>Please write a note.</p>
+      </div>
+      <div class="gb-hp" aria-hidden="true">
+        <label for="gb-web">Leave this empty</label>
+        <input id="gb-web" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      {turnstile && <div class="cf-turnstile" data-sitekey={turnstile} data-size="flexible" data-appearance="interaction-only"></div>}
+      <div class="gb-actions">
+        <button class="btn btn-primary" type="submit">Sign the guestbook</button>
+        <p class="gb-status" role="status" aria-live="polite" data-status></p>
+      </div>
+    </form>
+
+    <dl class="a gb-contacts" style={at(900, 420, 400)}>
+      <div><dt class="small-caps">Email</dt><dd><a href={`mailto:${settings.email}`}>{settings.email}</a></dd></div>
+      <div><dt class="small-caps">Instagram</dt><dd><a href={`https://instagram.com/${settings.instagram}`}>@{settings.instagram}</a></dd></div>
+      <div><dt class="small-caps">Studio</dt><dd>Lagos, Nigeria</dd></div>
+    </dl>
+    <p class="a hand deco" style={at(960, 930, 420, {fs: 22}) + ';color:var(--gold-200)'} aria-hidden="true">…and the line signs off: Mubarak</p>
+    <p class="a small-caps" style={at(56, 980, 600) + ';color:var(--indigo-200)'}>© {year} Alabi Mubarak — all works © the artist</p>
+  </div>
+  <svg class="pencil d" viewBox={`0 0 1440 ${h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line} transform={transform} stroke="var(--glow-300)" data-sig-prefix={sigPrefix} /></g></svg>
+  <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={mobile} stroke="var(--glow-300)" /></svg>
+</section>
+
+{turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-guestbook]')
+  const status = form?.querySelector<HTMLElement>('[data-status]')
+  if (form && status) {
+    const show = (id: string, on: boolean) => {
+      const el = document.getElementById(id)
+      if (el) el.hidden = !on
+    }
+    if (new URLSearchParams(location.search).has('signed')) status.textContent = 'Thank you — your note is with Alabi.'
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const data = new FormData(form)
+      const name = String(data.get('name') || '').trim()
+      const message = String(data.get('message') || '').trim()
+      show('gb-name-err', !name)
+      show('gb-msg-err', !message)
+      form.querySelector<HTMLInputElement>('#gb-name')!.setAttribute('aria-invalid', String(!name))
+      form.querySelector<HTMLTextAreaElement>('#gb-msg')!.setAttribute('aria-invalid', String(!message))
+      if (!name) return form.querySelector<HTMLInputElement>('#gb-name')!.focus()
+      if (!message) return form.querySelector<HTMLTextAreaElement>('#gb-msg')!.focus()
+      status.textContent = 'Sending…'
+      const button = form.querySelector('button')!
+      button.disabled = true
+      try {
+        const res = await fetch(form.action, {method: 'POST', body: data, headers: {Accept: 'application/json'}})
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(body.error || 'Something went wrong.')
+        form.reset()
+        status.textContent = 'Thank you — your note is with Alabi.'
+      } catch (err) {
+        status.textContent = `${(err as Error).message} You can also email ${form.dataset.email ?? 'Alabi'}.`
+      } finally {
+        button.disabled = false
+      }
+    })
+  }
+</script>

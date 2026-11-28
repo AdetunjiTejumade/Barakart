@@ -1,0 +1,9 @@
+# Cloudflare Pages: build command `npm run build`, output `dist`, root directory `web`.
+name = "barakart"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+# Optional: rate limiting for the guestbook. Create a KV namespace and paste its id.
+# [[kv_namespaces]]
+# binding = "GUESTBOOK_KV"
+# id = ""

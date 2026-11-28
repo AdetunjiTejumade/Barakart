@@ -1,0 +1,117 @@
+---
+import Logo from './Logo.astro'
+import {getCatalogue, WALL, isDark, roomPath} from '../lib/content'
+
+interface Props {
+  active?: 'home' | 'gallery'
+  /** Slug of the room the visitor is in, if any. */
+  room?: string
+  /** Text after “You are in:”. */
+  here: string
+  dark?: boolean
+  over?: boolean
+}
+const {active, room, here, dark = false, over = false} = Astro.props
+const cat = await getCatalogue()
+const byNum = (n: number) => cat.series.find((s) => s.roomNumber === n)
+// Floor plan order (as in Figma): top row 01 · 02 · 03, bottom row 06 · 05 · 04.
+const plan = [1, 2, 3, 6, 5, 4].map(byNum).filter((s) => !!s)
+---
+<header class:list={['site-header', {dark, over}]} data-header>
+  <Logo />
+  <nav class="main-nav" aria-label="Main">
+    <ul class="nav">
+      <li><a href="/" aria-current={active === 'home' ? 'page' : undefined}>Home</a></li>
+      <li><a href="/gallery" aria-current={active === 'gallery' ? 'page' : undefined}>Gallery</a></li>
+    </ul>
+  </nav>
+  <nav class="floorplan" aria-label="Floor plan">
+    <ol>
+      {plan.map((s) => (
+        <li>
+          <a
+            href={roomPath(s.slug)}
+            style={`--room:${WALL[s.wallColour]}`}
+            aria-label={`Room ${s.roomNumber}: ${s.title}`}
+            aria-current={room === s.slug ? 'page' : undefined}
+            data-room={s.slug}
+          ></a>
+        </li>
+      ))}
+    </ol>
+    <div class="fp-text" aria-hidden="true">
+      <b>Floor plan</b>
+      <span>You are in: {here}</span>
+    </div>
+  </nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>Menu</button>
+</header>
+
+<div class="menu-panel" id="menu" role="dialog" aria-modal="true" aria-label="Menu" data-menu>
+  <div class="menu-top">
+    <Logo />
+    <button class="menu-btn" type="button" data-menu-close>Close</button>
+  </div>
+  <nav aria-label="Main (menu)">
+    <ul class="nav">
+      <li><a href="/" aria-current={active === 'home' ? 'page' : undefined}>Home</a></li>
+      <li><a href="/gallery" aria-current={active === 'gallery' ? 'page' : undefined}>Gallery</a></li>
+      <li><a href="/#guestbook">Guestbook</a></li>
+    </ul>
+  </nav>
+  <div>
+    <p class="small-caps" style="margin-bottom:12px">Floor plan · you are in: {here}</p>
+    <ol class="menu-rooms">
+      {plan.map((s) => (
+        <li>
+          <a href={roomPath(s.slug)} style={`--room:${WALL[s.wallColour]}`} class:list={{dark: isDark(s.wallColour)}} aria-current={room === s.slug ? 'page' : undefined}>
+            <span class="small-caps">Room {String(s.roomNumber).padStart(2, '0')}</span>
+            <span class="t" lang={s.titleInYoruba ? 'yo' : undefined}>{s.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  // Mobile menu: open/close, focus trap, Escape.
+  const panel = document.querySelector<HTMLElement>('[data-menu]')
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')
+  if (panel && openBtn && closeBtn) {
+    const focusables = () => [...panel.querySelectorAll<HTMLElement>('a, button')]
+    const close = () => {
+      panel.removeAttribute('data-open')
+      openBtn.setAttribute('aria-expanded', 'false')
+      document.body.style.overflow = ''
+      openBtn.focus()
+    }
+    openBtn.addEventListener('click', () => {
+      panel.setAttribute('data-open', '')
+      openBtn.setAttribute('aria-expanded', 'true')
+      document.body.style.overflow = 'hidden'
+      closeBtn.focus()
+    })
+    closeBtn.addEventListener('click', close)
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') return close()
+      if (e.key !== 'Tab') return
+      const f = focusables()
+      const first = f[0], last = f[f.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    })
+  }
+
+  // Floor plan: rooms fill in as they are visited this session.
+  try {
+    const key = 'barakart:visited'
+    const visited = new Set<string>(JSON.parse(sessionStorage.getItem(key) || '[]'))
+    const here = document.querySelector<HTMLElement>('.floorplan a[aria-current="page"]')?.dataset.room
+    if (here) { visited.add(here); sessionStorage.setItem(key, JSON.stringify([...visited])) }
+    document.querySelectorAll<HTMLElement>('.floorplan a[data-room]').forEach((a) => {
+      if (visited.has(a.dataset.room!) && a.dataset.room !== here) a.classList.add('visited')
+    })
+  } catch {}
+</script>

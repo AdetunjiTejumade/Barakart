@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Cache optimised images
+        uses: actions/cache@v4
+        with:
+          path: web/node_modules/.astro
+          key: astro-images-${{ hashFiles('web/assets/**') }}
+      - run: npx astro check
+      - run: npx tsc -p functions/tsconfig.json
+      - run: npm run build
+      - name: Accessibility scan (axe)
+        run: |
+          npx --yes serve dist -l 4321 >/dev/null 2>&1 &
+          sleep 3
+          npx --yes @axe-core/cli http://localhost:4321/ http://localhost:4321/gallery http://localhost:4321/rooms/figure-studies http://localhost:4321/rooms/everything-nothing-all-at-once http://localhost:4321/works/figure-study-27 --exit
+
+  studio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx sanity schema validate

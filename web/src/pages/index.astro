@@ -1,0 +1,279 @@
+---
+import Base from '../layouts/Base.astro'
+import Header from '../components/Header.astro'
+import ArtImage from '../components/ArtImage.astro'
+import Guestbook from '../components/Guestbook.astro'
+import '../styles/home.css'
+import {getCatalogue, roomStats, roomPath, workPath, WALL, isDark, two, isAvailable} from '../lib/content'
+import {LINES, SIG_PREFIX, mobileLine} from '../data/home-lines'
+import type {Work} from '../lib/types'
+
+const cat = await getCatalogue()
+const {settings} = cat
+const S = Object.fromEntries(cat.series.map((s) => [s.slug, s]))
+const W = (slug: string) => cat.works.find((w) => w.slug === slug)
+const fs = S['figure-studies']
+const dl = S['i-dont-seem-so-bright-in-daylight']
+const en = S['everything-nothing-all-at-once']
+const fsStats = fs && roomStats(cat, fs)
+
+/** Figma position on the 1440 stage: x, y, width, optional height and font size. */
+const at = (x: number, y: number, w: number, o: {h?: number; fs?: number} = {}) =>
+  `--x:${x};--y:${y};--w:${w}` + (o.h ? `;--hh:${o.h}` : '') + (o.fs ? `;--fs:${o.fs}` : '')
+
+const work = (slug: string, x: number, y: number, w: number, h: number, extra = '') => {
+  const wk = W(slug)
+  return wk ? {wk, style: at(x, y, w, {h}), cls: extra, sizes: `(min-width: 1100px) ${Math.round((w / 1440) * 100)}vw, (min-width: 700px) 45vw, 90vw`} : undefined
+}
+const lit = (o: ReturnType<typeof work>) => (o ? [o] : [])
+
+const defaultHeadline = settings.headline.trim() === 'An exploration of form, presence and expression.'
+const enWorks: [string, number, number, number][] = [
+  ['everything-nothing-8', 629, 109, 182],
+  ['between-the-pull-and-the-hold', 1003, 257, 226],
+  ['everything-nothing-1', 1199, 614, 163],
+  ['everything-went-still', 1041, 971, 150],
+  ['the-choice', 615, 1119, 210],
+  ['everything-nothing-3', 237, 971, 174],
+  ['after-he-broke-free', 88, 614, 144],
+  ['everything-nothing-2', 237, 257, 174],
+]
+// Before you go: three available works (featured first).
+const takeHome: Work[] = cat.works
+  .filter((w) => isAvailable(w.status))
+  .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+  .filter((w) => w.slug !== 'figure-study-27')
+  .slice(0, 3)
+const planOrder = [1, 2, 3, 6, 5, 4].map((n) => cat.series.find((s) => s.roomNumber === n)).filter((s) => !!s)
+const planBox: Record<number, [number, number, number, number]> = {
+  1: [56, 330, 524, 226], 2: [580, 330, 262, 226], 3: [842, 330, 262, 226],
+  6: [56, 556, 524, 226], 5: [580, 556, 262, 226], 4: [842, 556, 262, 226],
+}
+
+const sections = [1000, 1220, 1160, 1000, 1380, 914, 960, 1040]
+const line = (i: number, dark = false) => ({
+  d: LINES[i].d,
+  t: `translate(${LINES[i].tx} ${LINES[i].ty})`,
+  h: sections[i],
+  stroke: dark ? 'var(--glow-300)' : 'var(--glow-500)',
+  m: mobileLine(i),
+})
+const opening = W(fs?.openingWork ?? 'figure-study-27')
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Alabi Mubarak',
+  jobTitle: 'Artist',
+  address: {'@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG'},
+  url: Astro.site?.toString(),
+  sameAs: [`https://instagram.com/${settings.instagram}`],
+}
+const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.src : opening?.image.kind === 'sanity' ? `${opening.image.url}?w=1200&h=630&fit=fill&bg=D6DDF0` : undefined
+---
+<Base title="Alabi Mubarak — Artist" description={settings.intro} image={ogImage} jsonld={jsonld} footer={false}>
+  <Header slot="header" active="home" here="Home" over />
+
+  <div class="home">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="graphite" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
+        <feDisplacementMap in="SourceGraphic" scale="1.6" />
+      </filter>
+    </svg>
+
+    <!-- 1 · Entrance -->
+    <section class="h-sec h-entrance" aria-labelledby="h-title">
+      <div class="h-stage" style={`--h:${sections[0]}`}>
+        <div class="a deco" style={at(820, 170, 620, {h: 720}) + ';background:var(--tint-blue)'}></div>
+        {defaultHeadline ? (
+          <h1 id="h-title" class="t-xl split" >
+            <span class="a" style={at(50, 210, 760, {fs: 126})}>An exploration</span>{' '}
+            <span class="a" style={at(50, 326, 420, {fs: 126})}>of form,</span>{' '}
+            <span class="a" style={at(50, 442, 520, {fs: 126})}>presence</span>{' '}
+            <span class="a" style={at(611, 442, 220, {fs: 126})}>and</span>{' '}
+            <span class="a" style={at(50, 558, 620, {fs: 126})}>expression.</span>
+          </h1>
+        ) : (
+          <h1 id="h-title" class="t-xl a" style={at(50, 210, 760, {fs: 110})}>{settings.headline}</h1>
+        )}
+        <p class="a t-body" style={at(56, 790, 440, {fs: 17})}>{settings.intro}</p>
+        <p class="a hand deco" style={at(557, 870, 140, {fs: 28})} aria-hidden="true">follow the line</p>
+        {opening && (
+          <a class="a h-art" href={workPath(opening.slug)} data-view style={at(880, 300, 280, {h: 392})} aria-label={`${opening.title} — view work`}>
+            <ArtImage pic={opening.image} sizes="(min-width: 1100px) 20vw, 90vw" eager />
+          </a>
+        )}
+        <p class="a hand deco" style={at(1184, 560, 208, {fs: 24})} aria-hidden="true">the first work on the wall</p>
+      </div>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(0).h}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g filter="url(#graphite)"><path d={line(0).d} transform={line(0).t} stroke={line(0).stroke} /></g></svg>
+      <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(0).m} stroke={line(0).stroke} /></svg>
+    </section>
+
+    <!-- 2 · Featured room: Figure Studies -->
+    {fs && fsStats && (
+      <section class="h-sec" style="--bg:var(--tint-blue)" aria-labelledby="h-fs">
+        <div class="h-stage" style={`--h:${sections[1]}`}>
+          <p class="a small-caps" style={at(56, 96, 300) + ';color:var(--glow-600)'}>Featured room · Gallery room {two(fs.roomNumber)}</p>
+          <h2 id="h-fs" class="a t-room" style={at(48, 120, 660, {fs: 220}) + ';color:var(--indigo-700)'}>
+            <a href={roomPath(fs.slug)} style="text-decoration:none">{(fs.displayLines ?? [fs.title]).map((l, i) => <>{i > 0 && <br />}{l}</>)}</a>
+          </h2>
+          <p class="a t-m" style={at(1000, 150, 400, {fs: 28}) + ';color:var(--indigo-900)'}>{fs.statement}</p>
+          <a class="a hand link-arrow" href={roomPath(fs.slug)} style={at(1000, 304, 300, {fs: 24})}>{fsStats.count} studies · {fsStats.available} available →</a>
+          <div class="a rule deco" style={at(0, 560, 1440)}></div>
+          {lit(work('figure-study-19', 96, 640, 327, 460)).map((o) => (
+            <a class="a h-art" href={workPath(o.wk.slug)} data-view style={o.style} aria-label={`${o.wk.title} — view work`}><ArtImage pic={o.wk.image} sizes={o.sizes} /></a>
+          ))}
+          {lit(work('figure-study-8', 780, 700, 306, 372)).map((o) => (
+            <a class="a h-art r" href={workPath(o.wk.slug)} data-view style={o.style} aria-label={`${o.wk.title} — view work`}><ArtImage pic={o.wk.image} sizes={o.sizes} /></a>
+          ))}
+        </div>
+        <svg class="pencil d" viewBox={`0 0 1440 ${line(1).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(1).d} transform={line(1).t} stroke={line(1).stroke} /></g></svg>
+        <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(1).m} stroke={line(1).stroke} /></svg>
+      </section>
+    )}
+
+    <!-- 3 · Featured room: I don’t seem so bright in daylight -->
+    {dl && (
+      <section class="h-sec" style="--bg:var(--tint-daylight)" aria-labelledby="h-dl">
+        <div class="h-stage" style={`--h:${sections[2]}`}>
+          <p class="a small-caps" style={at(56, 96, 460) + ';color:var(--glow-600)'}>Featured room · Gallery room {two(dl.roomNumber)} · a triptych</p>
+          <h2 id="h-dl" class="a t-room" style={at(46, 124, 800, {fs: 112}) + ';color:var(--indigo-900)'}>
+            <a href={roomPath(dl.slug)} style="text-decoration:none">I don’t seem so<br />bright in daylight</a>
+          </h2>
+          <p class="a t-m" style={at(1000, 140, 380, {fs: 24}) + ';color:var(--indigo-900)'}>{dl.statement}</p>
+          {dl.statementIsPlaceholder && <p class="a t-cap" style={at(1000, 297, 340, {fs: 13}) + ';color:var(--charcoal-500)'}>— paraphrased from the artist’s caption; to be replaced with his words</p>}
+          <div class="a rule deco" style={at(0, 470, 1440) + ';--rule:var(--charcoal-900)'}></div>
+          <p class="a hand deco" style={at(859, 432, 380, {fs: 24}) + ';color:var(--glow-600)'} aria-hidden="true">hover a drawing — it steps into the daylight</p>
+          <div class="a h-trip" style={at(210, 540, 1020)}>
+            {cat.works.filter((w) => w.series === dl.slug).slice(0, 3).map((w, i) => (
+              <figure class="a" style={at(360 * i, 0, 300)}>
+                <a class="h-art wash-wrap" href={workPath(w.slug)} data-view aria-label={`${w.title} — view work`}>
+                  <ArtImage pic={w.image} sizes="(min-width: 1100px) 21vw, (min-width: 700px) 30vw, 90vw" style="object-fit:cover" />
+                </a>
+                <figcaption class="lbl">
+                  <span class="t-body" style="display:block;font-weight:500;font-size:15px;line-height:1.3;color:var(--indigo-900)">{w.title}</span>
+                  <span class="t-cap" style="display:block;color:var(--charcoal-500)">{w.medium} · {w.widthCm} × {w.heightCm} cm · {w.year}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+        <svg class="pencil d" viewBox={`0 0 1440 ${line(2).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(2).d} transform={line(2).t} stroke={line(2).stroke} /></g></svg>
+        <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(2).m} stroke={line(2).stroke} /></svg>
+      </section>
+    )}
+
+    <!-- 4 · Interlude: the artist -->
+    <section class="h-sec on-dark" style="--bg:var(--indigo-700)" aria-labelledby="h-artist">
+      <div class="h-stage" style={`--h:${sections[3]}`}>
+        <h2 id="h-artist" class="a small-caps" style={at(56, 120, 240) + ';color:var(--gold-200)'}>Interlude — The Artist</h2>
+        <p class="a t-l" style={at(56, 160, 620, {fs: 38})}>{settings.bio}</p>
+        <dl class="a h-facts small-caps-dt" style={at(56, 600, 620)}>
+          <div><dt class="small-caps">Medium</dt><dd>Pastel &amp; coloured pencil</dd></div>
+          <div><dt class="small-caps">Surface</dt><dd>Toned and hand-toned paper</dd></div>
+          <div><dt class="small-caps">Based in</dt><dd>Lagos, Nigeria</dd></div>
+        </dl>
+        {settings.portraitSquare && (
+          <div class="a h-art under order-1" style={at(836, 130, 540, {h: 540})}>
+            <ArtImage pic={settings.portraitSquare} sizes="(min-width: 1100px) 38vw, 90vw" class="portrait-d" />
+          </div>
+        )}
+        <p class="a hand deco" style={at(836, 688, 280, {fs: 24}) + ';color:var(--gold-200)'} aria-hidden="true">↑ the line traces his portrait</p>
+      </div>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(3).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(3).d} transform={line(3).t} stroke={line(3, true).stroke} /></g></svg>
+      <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(3).m} stroke="var(--glow-300)" /></svg>
+    </section>
+
+    <!-- 5 · Featured room: Everything, nothing. All at once -->
+    {en && (
+      <section class="h-sec on-dark" style="--bg:var(--indigo-900)" aria-labelledby="h-en">
+        <div class="h-stage" style={`--h:${sections[4]}`}>
+          <p class="a small-caps" style={at(56, 96, 520) + ';color:var(--gold-500)'}>Featured room · Gallery room {two(en.roomNumber)} · {cat.works.filter((w) => w.series === en.slug).length} works · {en.year}</p>
+          <div class="a h-ring deco" style={at(420, 430, 600) + ';--sw:1.5px'}></div>
+          <div class="a h-ring deco" style={at(368, 378, 704) + ';--sw:1px'}></div>
+          <div class="a h-ring deco" style={at(300, 310, 840) + ';--sw:1px'}></div>
+          <h2 id="h-en" class="a h-ctr t-xl" style={at(540, 602, 361, {fs: 78}) + ';color:var(--paper-0)'}>Everything,<br />nothing.<br />All at once</h2>
+          <p class="a small-caps h-ctr" style={at(560, 840, 320) + ';color:var(--indigo-200)'}>Coloured pencil on paper · {en.year}</p>
+          <a class="a btn btn-ghost" href={roomPath(en.slug)} style={at(610, 888, 220)}>Enter the room →</a>
+          <p class="a hand deco" style={at(1038, 180, 220, {fs: 22}) + ';color:var(--glow-300)'} aria-hidden="true">the halo is the room</p>
+          <div class="h-halo" style="display:contents">
+            {enWorks.map(([slug, x, y, w]) => W(slug) && (
+              <a class="a h-art" href={workPath(slug)} data-view style={at(x, y, w, {h: 232})} aria-label={`${W(slug)!.title} — view work`}>
+                <ArtImage pic={W(slug)!.image} sizes="(min-width: 1100px) 15vw, (min-width: 700px) 22vw, 45vw" />
+              </a>
+            ))}
+          </div>
+        </div>
+        <svg class="pencil d" viewBox={`0 0 1440 ${line(4).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(4).d} transform={line(4).t} stroke={line(4, true).stroke} /></g></svg>
+        <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(4).m} stroke="var(--glow-300)" /></svg>
+      </section>
+    )}
+
+    <!-- 6 · The rest of the gallery (floor plan teaser) -->
+    <section class="h-sec" aria-labelledby="h-plan">
+      <div class="h-stage" style={`--h:${sections[5]}`}>
+        <p class="a small-caps" style={at(56, 96, 240) + ';color:var(--glow-600)'}>Beyond these rooms</p>
+        <h2 id="h-plan" class="a t-l" style={at(52, 124, 400, {fs: 56}) + ';color:var(--indigo-900)'}>Six series.<br />Six rooms.</h2>
+        <ol class="h-plan" style="display:contents;list-style:none;margin:0;padding:0">
+          {planOrder.map((s) => {
+            const st = roomStats(cat, s)
+            const [x, y, w, h] = planBox[s.roomNumber]
+            return (
+              <li class="a" style={at(x, y, w, {h})}>
+                <a class:list={['h-tile', {dark: isDark(s.wallColour)}]} href={roomPath(s.slug)} style={`--room:${WALL[s.wallColour]};--hh:${h}`}>
+                  <span class="small-caps n">Room {two(s.roomNumber)}</span>
+                  <span class="tt" lang={s.titleInYoruba ? 'yo' : undefined}>{s.title.replace(' (Culture)', '')}</span>
+                  <span class="mm">{st.count} works{s.year ? ` · ${s.year}` : ''}{st.availableText !== '—' ? ` · ${st.available} available` : ''}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ol>
+        <p class="a t-body" style={at(1140, 340, 260, {fs: 16})}>Every series has its own room. Step into one, or see the whole floor plan.</p>
+        <a class="a btn btn-ghost" href="/gallery" style={at(1140, 440, 220)}>The gallery →</a>
+      </div>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(5).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(5).d} transform={line(5).t} stroke={line(5).stroke} /></g></svg>
+      <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(5).m} stroke={line(5).stroke} /></svg>
+    </section>
+
+    <!-- 7 · Before you go — take one home -->
+    <section class="h-sec" aria-labelledby="h-take">
+      <div class="h-stage" style={`--h:${sections[6]}`}>
+        <p class="a small-caps" style={at(56, 110, 200) + ';color:var(--glow-600)'}>Before you go</p>
+        <h2 id="h-take" class="t-xl split">
+          <span class="a" style={at(50, 140, 700, {fs: 150})}>Take one</span>{' '}
+          <span class="a" style={at(50, 278, 500, {fs: 150})}>home.</span>
+        </h2>
+        <p class="a t-body" style={at(56, 560, 440, {fs: 17})}>Every work is an original — one of one, signed, and shipped from Lagos, worldwide. Prices and details are in the gallery.</p>
+        <a class="a btn btn-primary" href="/gallery#every-work" style={at(56, 700, 230)}>See every work →</a>
+        <p class="a hand deco" style={at(1217, 80, 180, {fs: 26}) + ';color:var(--glow-600)'} aria-hidden="true">available now</p>
+        {takeHome.map((w, i) => (
+          <div class="a h-mini" style={at(780, [110, 370, 630][i], 420)}>
+            <a class="h-art" href={workPath(w.slug)} data-view aria-label={`${w.title} — view work`}>
+              <ArtImage pic={w.image} sizes="(min-width: 1100px) 12vw, 120px" />
+            </a>
+            <div>
+              <p class="tt">{w.title}</p>
+              <p class="t-cap" style="color:var(--charcoal-500)">{w.medium}</p>
+              <a class="small-caps link-arrow" style="color:var(--glow-600)" href={workPath(w.slug)}>Available — view work →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+      <svg class="pencil d" viewBox={`0 0 1440 ${line(6).h}`} aria-hidden="true"><g filter="url(#graphite)"><path d={line(6).d} transform={line(6).t} stroke={line(6).stroke} /></g></svg>
+      <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line(6).m} stroke={line(6).stroke} /></svg>
+    </section>
+
+    <!-- 8 · Exit — the guestbook -->
+    <Guestbook at={at} h={sections[7]} line={line(7, true).d} transform={line(7).t} sigPrefix={SIG_PREFIX} mobile={line(7).m} />
+  </div>
+  <script>
+    import '../scripts/line.ts'
+    // On touch screens there is no hover: the drawings step into the daylight as they scroll into view.
+    if (!matchMedia('(hover: hover)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('lit')), {rootMargin: '0px 0px -35% 0px'})
+      document.querySelectorAll('.wash-wrap').forEach((el) => io.observe(el))
+    }
+  </script>
+</Base>
