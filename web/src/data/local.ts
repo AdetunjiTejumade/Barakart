@@ -34,7 +34,7 @@ const series: Series[] = [
       {numeral: 'II', name: 'Blue grounds', note: 'the blue takes over the paper'},
       {numeral: 'III', name: 'Toned paper, larger', note: 'hover: the core glows'},
     ],
-    openingWork: 'figure-study-27',
+    openingWork: 'figure-study-26', // the back study on blue (file fs-27)
     blurb: 'Three chapters: white paper, blue grounds, toned paper.',
     displayLines: ['Figure', 'Studies'],
   },
@@ -139,8 +139,9 @@ const PP = 'Pastel on paper'
 const PT = 'Pastel on toned paper'
 const PH = 'Pastel on hand-toned paper'
 
-// Figure Study 22 has no photo yet, so it is not listed. 30–32 arrived without numbers and are hung last:
-// medium, size, year and price for them are TODO(Alabi).
+// The first number in each row is the photo's file (assets/works/fs-NN.jpg).
+// Figure Study 22 was removed, so every study after it is numbered one lower on the site (see `shown`).
+// The last three photos arrived without numbers and hang last; their details are TODO(Alabi).
 const fs: FS[] = [
   [1, CP, 28, 32, 150000, 'available-price', 'A man’s back and shoulders hatched in deep blue, a warm pink glow at the spine; the arms and legs left as faint pencil lines.'],
   [2, CP, 28, 34, 150000, 'available-price', 'A standing figure with both arms raised over the head, the face lightly sketched, the chest glowing pink in blue hatching.'],
@@ -170,18 +171,20 @@ const fs: FS[] = [
   [27, PT, 25, 35, 150000, 'available-price', 'A man seen from behind, arms raised behind his head, in blue and white pastel with a pink-red glow along the lower back.'],
   [28, PT, 25, 25, 100000, 'available-price', 'A seated figure folded over the knee, sketched in blue and white with a red glow at the hip.'],
   [29, PH, 22, 30, undefined, 'not-for-sale', 'A figure seen from behind in pale grey pastel on dark green paper, head bowed.'],
-  [30, 'Coloured pencil on toned paper', undefined, undefined, undefined, 'available-enquire', 'A standing male figure drawn in blue on grey paper, arms crossed over his head, a red glow at the belly.'],
-  [31, 'Pastel on blue paper', undefined, undefined, undefined, 'available-enquire', 'A man in profile on deep blue paper, head bowed, looking down at his open hands.'],
-  [32, 'Pastel on blue paper', undefined, undefined, undefined, 'available-enquire', 'A figure seen from behind on blue paper, head turned and an arm raised, a red glow at the shoulder.'],
+  [30, '—', undefined, undefined, undefined, 'available-enquire', 'A standing male figure drawn in blue on grey paper, arms crossed over his head, a red glow at the belly.'],
+  [31, '—', undefined, undefined, undefined, 'available-enquire', 'A man in profile on deep blue paper, head bowed, looking down at his open hands.'],
+  [32, '—', undefined, undefined, undefined, 'available-enquire', 'A figure seen from behind on blue paper, head turned and an arm raised, a red glow at the shoulder.'],
 ]
 
 const chapterOf = (n: number) => (n <= 13 ? 'I' : n <= 18 ? 'II' : 'III')
+/** The number shown on the site: studies after the removed 22 move up by one. */
+const shown = (n: number) => (n > 22 ? n - 1 : n)
 
 const works: Work[] = [
   ...fs.map(([n, medium, w, h, price, status, alt]): Work => ({
-    slug: `figure-study-${n}`,
-    title: `Figure Study ${n}`,
-    labelNumber: String(n),
+    slug: `figure-study-${shown(n)}`,
+    title: `Figure Study ${shown(n)}`,
+    labelNumber: String(shown(n)),
     series: 'figure-studies',
     chapter: chapterOf(n),
     medium,
@@ -193,7 +196,7 @@ const works: Work[] = [
     edition: ED,
     note:
       n === 27
-        ? 'From the ongoing Figure Studies series — Chapter III, toned paper.'
+        ? 'From the ongoing Figure Studies series — Chapter III, toned paper.' // file 27, shown as 26
         : undefined,
     featured: [19, 24, 11, 27, 8].includes(n),
     image: {kind: 'local', src: img(`fs-${String(n).padStart(2, '0')}`), alt},

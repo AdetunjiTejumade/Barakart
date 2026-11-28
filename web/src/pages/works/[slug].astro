@@ -72,9 +72,9 @@ const jsonld = {
         <p class="small-caps w-artist">Alabi Mubarak — Lagos</p>
         <h1 class="w-title" lang={yo}>{w.title}</h1>
         <dl class="w-facts">
-          <div><dt class="small-caps">Medium</dt><dd>{w.medium}</dd></div>
-          <div><dt class="small-caps">Size</dt><dd>{size ?? 'To confirm'}</dd></div>
-          <div><dt class="small-caps">Year</dt><dd>{w.year ?? 'To confirm'}</dd></div>
+          <div><dt class="small-caps">Medium</dt><dd>{w.medium || '—'}</dd></div>
+          <div><dt class="small-caps">Size</dt><dd>{size ?? '—'}</dd></div>
+          <div><dt class="small-caps">Year</dt><dd>{w.year ?? '—'}</dd></div>
           <div><dt class="small-caps">Edition</dt><dd>{w.edition}</dd></div>
           <div><dt class="small-caps">Status</dt><dd class:list={['w-status', {sold: w.status === 'sold', muted: w.status === 'not-for-sale'}]}>{status}</dd></div>
         </dl>

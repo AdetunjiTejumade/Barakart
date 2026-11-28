@@ -145,11 +145,9 @@ export function sizeText(w: Work) {
   return w.widthCm && w.heightCm ? `${w.widthCm} × ${w.heightCm} cm` : undefined
 }
 
-/** The caption line on a wall label: medium · size · year, with “to confirm” where missing. */
+/** The caption line on a wall label: medium · size · year, with “—” for anything not known yet. */
 export function metaLine(w: Work) {
-  const size = sizeText(w)
-  if (!size && !w.year) return `${w.medium} · size & year to confirm`
-  return [w.medium, size ?? 'size tbc', w.year].filter(Boolean).join(' · ')
+  return [w.medium || '—', sizeText(w) ?? '—', w.year ?? '—'].join(' · ')
 }
 
 export function statusText(w: Work): {text: string; kind: 'available' | 'sold' | 'muted'} {

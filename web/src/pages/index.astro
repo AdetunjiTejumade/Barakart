@@ -16,6 +16,7 @@ const fs = S['figure-studies']
 const dl = S['i-dont-seem-so-bright-in-daylight']
 const en = S['everything-nothing-all-at-once']
 const fsStats = fs && roomStats(cat, fs)
+const opening = W(fs?.openingWork ?? 'figure-study-26')
 
 /** Figma position on the 1440 stage: x, y, width, optional height and font size. */
 const at = (x: number, y: number, w: number, o: {h?: number; fs?: number} = {}) =>
@@ -42,7 +43,7 @@ const enWorks: [string, number, number, number][] = [
 const takeHome: Work[] = cat.works
   .filter((w) => isAvailable(w.status))
   .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
-  .filter((w) => w.slug !== 'figure-study-27')
+  .filter((w) => w.slug !== opening?.slug)
   .slice(0, 3)
 const planOrder = [1, 2, 3, 6, 5, 4].map((n) => cat.series.find((s) => s.roomNumber === n)).filter((s) => !!s)
 const planBox: Record<number, [number, number, number, number]> = {
@@ -58,7 +59,6 @@ const line = (i: number, dark = false) => ({
   stroke: dark ? 'var(--glow-300)' : 'var(--glow-500)',
   m: mobileLine(i),
 })
-const opening = W(fs?.openingWork ?? 'figure-study-27')
 
 const jsonld = {
   '@context': 'https://schema.org',
