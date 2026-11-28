@@ -129,3 +129,10 @@ svg.pencil.d { display: none; }
   .h-plan { grid-template-columns: 2fr 1fr 1fr; }
 }
 .gb-field input::placeholder { color: var(--indigo-200); font-weight: 400; font-size: 15px; }
+
+/* room for the signature at the end of the line on small screens */
+.sig-space { display: none; }
+@media (max-width: 1099px) {
+  .h-stage > .sig-space { display: block; height: 150px; margin-top: 8px; }
+  .h-sec .deco.a.keep-m { display: block; margin-top: -12px; text-align: center; }
+}

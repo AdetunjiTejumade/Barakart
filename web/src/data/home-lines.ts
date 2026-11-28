@@ -57,3 +57,7 @@ export function mobileLine(i: number): string {
   const w = right ? -1.5 : 1.5
   return `M ${a} 0 C ${a + w} 20, ${a - w} 40, ${a} 55 S ${a + w} 85, ${a} 93 C ${a} 97, ${b} 96, ${b} 100`
 }
+
+/** Just the signature “Mubarak”, starting at its first point (250, 880). Only M and C commands, absolute. */
+export const SIGNATURE = 'M 250 880' + LINES[7].d.slice(SIG_PREFIX.length)
+export const SIGNATURE_BOX = {x: 250, y: 880, w: 350, top: 787}

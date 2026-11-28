@@ -84,7 +84,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
           <h1 id="h-title" class="t-xl split" >
             <span class="a" style={at(50, 210, 760, {fs: 126})}>An exploration</span>{' '}
             <span class="a" style={at(50, 326, 420, {fs: 126})}>of form,</span>{' '}
-            <span class="a" style={at(50, 442, 520, {fs: 126})}>presence</span>{' '}
+            <span class="a" data-line="presence" style={at(50, 442, 520, {fs: 126})}>presence</span>{' '}
             <span class="a" style={at(611, 442, 220, {fs: 126})}>and</span>{' '}
             <span class="a" style={at(50, 558, 620, {fs: 126})}>expression.</span>
           </h1>
@@ -94,7 +94,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
         <p class="a t-body" style={at(56, 790, 440, {fs: 17})}>{settings.intro}</p>
         <p class="a hand deco" style={at(557, 870, 140, {fs: 28})} aria-hidden="true">follow the line</p>
         {opening && (
-          <a class="a h-art" href={workPath(opening.slug)} data-view style={at(880, 300, 280, {h: 392})} aria-label={`${opening.title} — view work`}>
+          <a class="a h-art" href={workPath(opening.slug)} data-view data-line="first-work" style={at(880, 300, 280, {h: 392})} aria-label={`${opening.title} — view work`}>
             <ArtImage pic={opening.image} sizes="(min-width: 1100px) 20vw, 90vw" eager />
           </a>
         )}
@@ -169,7 +169,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
           <div><dt class="small-caps">Based in</dt><dd>Lagos, Nigeria</dd></div>
         </dl>
         {settings.portraitSquare && (
-          <div class="a h-art under order-1" style={at(836, 130, 540, {h: 540})}>
+          <div class="a h-art under order-1" data-line="portrait" style={at(836, 130, 540, {h: 540})}>
             <ArtImage pic={settings.portraitSquare} sizes="(min-width: 1100px) 38vw, 90vw" class="portrait-d" />
           </div>
         )}

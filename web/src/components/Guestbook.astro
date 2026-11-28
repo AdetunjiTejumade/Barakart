@@ -50,7 +50,8 @@ const year = new Date().getFullYear()
       <div><dt class="small-caps">Instagram</dt><dd><a href={`https://instagram.com/${settings.instagram}`}>@{settings.instagram}</a></dd></div>
       <div><dt class="small-caps">Studio</dt><dd>Lagos, Nigeria</dd></div>
     </dl>
-    <p class="a hand deco" style={at(960, 930, 420, {fs: 22}) + ';color:var(--gold-200)'} aria-hidden="true">…and the line signs off: Mubarak</p>
+    <div class="a sig-space" data-line="signature" aria-hidden="true"></div>
+    <p class="a hand deco keep-m" style={at(960, 930, 420, {fs: 22}) + ';color:var(--gold-200)'} aria-hidden="true">…and the line signs off: Mubarak</p>
     <p class="a small-caps" style={at(56, 980, 600) + ';color:var(--indigo-200)'}>© {year} Alabi Mubarak — all works © the artist</p>
   </div>
   <svg class="pencil d" viewBox={`0 0 1440 ${h}`} aria-hidden="true"><path d={line} transform={transform} stroke="var(--glow-300)" data-sig-prefix={sigPrefix} /></svg>

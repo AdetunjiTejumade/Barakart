@@ -22,6 +22,8 @@ type Line = {
   pageXY: (l: number) => [number, number]
 }
 
+import {buildSmallLines} from './small-line'
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const NS = 'http://www.w3.org/2000/svg'
 let lines: Line[] = []
@@ -35,6 +37,7 @@ function visible(p: SVGPathElement) {
 }
 
 function measure() {
+  buildSmallLines()
   const old = new Map(lines.map((o) => [o.p, o]))
   lines = [...document.querySelectorAll<SVGPathElement>('svg.pencil path')].filter(visible).map((p) => {
     const len = p.getTotalLength()
@@ -52,6 +55,9 @@ function measure() {
       rm.push(mx)
     }
     p.style.strokeDasharray = String(len)
+    // Keep the stroke the same on-screen width whatever the SVG's scale.
+    const sc = Math.hypot(ctm().a, ctm().b) || 1
+    p.style.strokeWidth = ((innerWidth < 700 ? 2 : 2.4) / sc).toFixed(2)
     let sig: number | undefined
     const prefix = p.dataset.sigPrefix
     if (prefix) {
@@ -140,10 +146,18 @@ function start() {
 }
 
 let t: number | undefined
+let lastW = innerWidth
 addEventListener('resize', () => {
   clearTimeout(t)
-  t = window.setTimeout(measure, 150)
+  t = window.setTimeout(() => {
+    // Phones fire resize as the address bar shows and hides; only re-measure on a real change.
+    if (innerWidth === lastW && innerWidth < 1100) return
+    lastW = innerWidth
+    measure()
+  }, 150)
 })
+// Images and fonts change section heights after load.
+new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(measure, 150) }).observe(document.querySelector('.home') ?? document.body)
 document.fonts?.ready.then(() => measure())
 addEventListener('load', () => measure())
 start()
