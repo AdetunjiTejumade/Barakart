@@ -68,7 +68,7 @@ const series: Series[] = [
     statement: 'Halos, rose wreaths and reaching hands. Figures caught between the pull and the hold.',
     statementIsPlaceholder: true,
     chapters: [],
-    openingWork: 'between-the-pull-and-the-hold',
+    openingWork: 'between-the-hold-and-the-pull',
     blurb: 'Halos, rose wreaths and reaching hands.',
     displayLines: ['Every-', 'thing,', 'nothing.', 'All at', 'once'],
     wallHeading: 'The halo',
@@ -227,19 +227,17 @@ const works: Work[] = [
 
   ...(
     [
-      ['Untitled (I)', 'A woman in yellow-gold skin and a blue wrap, framed by a wreath of pink roses; a blue hand reaches in from the left.'],
-      ['Untitled (II)', 'A golden woman in a white wrap holding a hand mirror, a pale halo behind her head, her legs left as pencil lines.'],
-      ['Untitled (III)', 'A blue figure pulled backwards by many reaching hands against a red ground.'],
+      ['When She Chose Him', 'A woman in yellow-gold skin and a blue wrap, framed by a wreath of pink roses; a blue hand reaches in from the left.'],
+      ['When She Chose Gold', 'A golden woman in a white wrap holding a hand mirror, a pale halo behind her head, her legs left as pencil lines.'],
+      ['The Cost', 'A blue figure pulled backwards by many reaching hands against a red ground.'],
       ['After He Broke Free', 'A blue man sitting hunched, arms around his knees, a faint gold halo on a dark ground.'],
-      ['Between the Pull and the Hold', 'A man in a white vest and jeans lunges between two arms pulling him from either side, red concentric circles behind him.'],
+      ['Between the Hold and the Pull', 'A man in a white vest and jeans lunges between two arms pulling him from either side, red concentric circles behind him.'],
       ['Everything Went Still', 'A golden woman sits hugging her knees, head bowed, a thin halo behind her on deep blue.'],
       ['The Choice', 'A golden woman in a blue patterned dress stands in a ring of roses on deep blue, golden hands at her feet.'],
-      ['Untitled (VIII)', 'A golden woman in a blue wrap lies forward, one hand thrust out towards us, mouth open.'],
+      ['When Her Hand Slipped Away', 'A golden woman in a blue wrap lies forward, one hand thrust out towards us, mouth open.'],
     ] as const
   ).map(([title, alt], i): Work => ({
-    slug: title.startsWith('Untitled')
-      ? `everything-nothing-${i + 1}`
-      : title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+    slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
     title,
     labelNumber: String(i + 1),
     series: 'everything-nothing-all-at-once',
