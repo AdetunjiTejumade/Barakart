@@ -83,7 +83,7 @@ const series: Series[] = [
     wallColour: 'tint/adetokunbo',
     moment: 'plain',
     statement:
-      'One young man, two grounds: marigold flowers, then a field split between blue and red. Coral beads hold both.',
+      'One young man, two grounds: a field split between blue and red, then marigold flowers. Coral beads hold both.',
     statementIsPlaceholder: true,
     chapters: [],
     openingWork: 'adetokunbo-i',
@@ -250,15 +250,17 @@ const works: Work[] = [
 
   ...(
     [
-      ['Adetokunbo I', 'ad-01', 'A young man with blue skin in a sweater, wearing coral beads, standing against a ground of marigold flowers.'],
-      ['Adetokunbo II', 'ad-02', 'The same young man in a yellow-green top and coral beads, against a ground split between blue and red.'],
+      ['Adetokunbo I', 'ad-02', 34, 34, 'A young man with blue skin in a yellow-green top and coral beads, against a ground split between blue and red.'],
+      ['Adetokunbo II', 'ad-01', 34, 42, 'The same young man in a sweater and coral beads, standing against a ground of marigold flowers.'],
     ] as const
-  ).map(([title, key, alt], i): Work => ({
+  ).map(([title, key, widthCm, heightCm, alt], i): Work => ({
     slug: title.toLowerCase().replace(/\s+/g, '-'),
     title,
     labelNumber: ['I', 'II'][i],
     series: 'adetokunbo',
     medium: CP,
+    widthCm,
+    heightCm,
     status: 'available-enquire',
     edition: ED,
     image: {kind: 'local', src: img(key), file: key, alt},
