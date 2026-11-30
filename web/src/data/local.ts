@@ -109,7 +109,6 @@ const series: Series[] = [
     displayLines: ['Àsà'],
     wallHeading: 'Àsà I – III',
     wallMeta: '3 works',
-    wallNote: 'the order of I and II is to confirm',
   },
   {
     slug: 'blue-maiden',
