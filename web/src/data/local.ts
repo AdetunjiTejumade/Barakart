@@ -306,7 +306,7 @@ const works: Work[] = [
 
 export const local: Catalogue = {
   settings: {
-    whatsappNumber: undefined, // TODO(Alabi): international number, digits only, e.g. 2348012345678
+    whatsappNumber: '2347030544261',
     instagram: 'barakart_',
     email: 'alabimubarak6969@gmail.com',
     headline: 'An exploration of form, presence and expression.',

@@ -91,7 +91,7 @@ async function fromSanity(): Promise<Catalogue> {
   const portrait = pic(s.portrait, 'Alabi Mubarak')
   const settings: Settings = {
     ...local.settings,
-    whatsappNumber: s.whatsappNumber,
+    whatsappNumber: s.whatsappNumber?.replace(/\D/g, ''),
     instagram: s.instagram || local.settings.instagram,
     email: s.email || local.settings.email,
     headline: s.headline || local.settings.headline,
