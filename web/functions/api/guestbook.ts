@@ -77,7 +77,7 @@ export const onRequestPost = async ({request, env}: Ctx) => {
         method: 'POST',
         headers: {Authorization: `Bearer ${env.EMAIL_API_KEY}`, 'Content-Type': 'application/json'},
         body: JSON.stringify({
-          from: env.EMAIL_FROM ?? 'Guestbook <guestbook@resend.dev>',
+          from: env.EMAIL_FROM ?? 'Barakart guestbook <onboarding@resend.dev>',
           to: [env.EMAIL_TO],
           reply_to: email || undefined,
           subject: `Guestbook: a note from ${name}`,
@@ -99,6 +99,9 @@ export const onRequestPost = async ({request, env}: Ctx) => {
       }),
     )
   }
+
+  // Nowhere to deliver the note yet: say so rather than pretend it was sent.
+  if (!tasks.length) return done(false, 'The guestbook isn’t open yet — please try again soon.', 503)
 
   const results = await Promise.allSettled(tasks)
   const failed = results.filter((r) => r.status === 'rejected' || (r.status === 'fulfilled' && r.value instanceof Response && !r.value.ok))

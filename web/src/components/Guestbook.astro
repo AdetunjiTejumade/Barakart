@@ -14,7 +14,8 @@ interface Props {
 }
 const {at, tOnly, h, th, line, transform, sigPrefix, mobile} = Astro.props
 const {settings} = await getCatalogue()
-const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined
+// Public site key of the "Barakart guestbook" Turnstile widget (safe to publish).
+const turnstile = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? '0x4AAAAAAGZwmpuBImKVwXKg'
 const year = new Date().getFullYear()
 ---
 <section class="h-sec on-dark" id="guestbook" style="--bg:var(--indigo-900)" aria-labelledby="h-gb">
