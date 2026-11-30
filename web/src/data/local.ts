@@ -261,6 +261,7 @@ const works: Work[] = [
     medium: CP,
     widthCm,
     heightCm,
+    year: 2025,
     status: 'available-enquire',
     edition: ED,
     image: {kind: 'local', src: img(key), file: key, alt},
@@ -296,6 +297,8 @@ const works: Work[] = [
     labelNumber: ['I', 'II', 'III', 'IV'][i],
     series: 'blue-maiden',
     medium: CP,
+    // sizes from the artist (I and IV still to come)
+    ...({1: {widthCm: 23, heightCm: 23, year: 2024}, 2: {widthCm: 24, heightCm: 25, year: 2024}} as Record<number, Partial<Work>>)[i],
     status: 'available-enquire',
     edition: ED,
     image: {kind: 'local', src: img(key), file: key, alt},
