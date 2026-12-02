@@ -118,7 +118,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
     {fs && fsStats && (
       <section class="h-sec" style="--bg:var(--tint-blue)" aria-labelledby="h-fs">
         <div class="h-stage" style={`--h:${sections[1]};--th:${tSections[1]}`}>
-          <p class="a small-caps" style={at(56, 96, 300, {}, [137, 64, 300]) + ';color:var(--glow-600)'}>Featured room · Gallery room {two(fs.roomNumber)}</p>
+          <p class="a small-caps" style={at(56, 69, 560, {}, [137, 46, 560]) + ';color:var(--glow-600)'}>Featured room · Gallery room {two(fs.roomNumber)}</p>
           <h2 id="h-fs" class="a t-room" style={at(48, 120, 660, {fs: 220}, [131, 96, 560, 144]) + ';color:var(--indigo-700)'}>
             <a href={roomPath(fs.slug)} style="text-decoration:none">{(fs.displayLines ?? [fs.title]).map((l, i) => <>{i > 0 && <br />}{l}</>)}</a>
           </h2>
@@ -141,7 +141,7 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
     {dl && (
       <section class="h-sec" style="--bg:var(--tint-daylight)" aria-labelledby="h-dl">
         <div class="h-stage" style={`--h:${sections[2]};--th:${tSections[2]}`}>
-          <p class="a small-caps" style={at(56, 96, 460, {}, [137, 64, 460]) + ';color:var(--glow-600)'}>Featured room · Gallery room {two(dl.roomNumber)} · a triptych</p>
+          <p class="a small-caps" style={at(56, 76, 600, {}, [137, 50, 560]) + ';color:var(--glow-600)'}>Featured room · Gallery room {two(dl.roomNumber)} · a triptych</p>
           <h2 id="h-dl" class="a t-room" style={at(46, 124, 800, {fs: 112}, [131, 99, 560, 96]) + ';color:var(--indigo-900)'}>
             <a href={roomPath(dl.slug)} style="text-decoration:none">I don’t seem so<br class="no-t" /> bright in daylight</a>
           </h2>
