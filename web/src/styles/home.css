@@ -167,3 +167,11 @@ svg.pencil.d { display: none; }
   .h-stage > .sig-space { display: block; height: 150px; margin-top: 8px; }
   .h-sec .deco.a.keep-m { display: block; margin-top: -12px; text-align: center; }
 }
+
+/* Artist interlude: the facts table ends on the portrait's bottom edge (y 670 on the desktop stage). */
+@media (min-width: 1100px) {
+  .h-facts { translate: 0 -100%; }
+  .h-facts div { grid-template-columns: calc(244 * var(--u)) 1fr; padding: calc(16 * var(--u)) 0 calc(24 * var(--u)); }
+  .h-facts dd { font-size: max(16px, calc(20 * var(--u))); }
+  .h-facts div:last-child { padding-bottom: 0; }
+}
