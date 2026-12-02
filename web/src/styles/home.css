@@ -9,7 +9,7 @@
 
 /* type roles */
 .home .t-xl { font: 200 56px/0.92 var(--font-body); letter-spacing: -0.04em; color: var(--indigo-900); }
-.home .t-room { font: 900 76px/0.8 var(--font-display); letter-spacing: -0.01em; text-transform: uppercase; }
+.home .t-room { font: 900 76px/0.84 var(--font-display); letter-spacing: -0.01em; text-transform: uppercase; }
 .home .t-l { font: 300 30px/1.2 var(--font-body); letter-spacing: -0.02em; }
 .home .t-m { font: 300 22px/1.2 var(--font-body); letter-spacing: -0.02em; }
 .home .t-body { font: 400 16px/1.6 var(--font-body); letter-spacing: -0.005em; }
