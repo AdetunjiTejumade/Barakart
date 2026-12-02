@@ -29,7 +29,7 @@ const walls: Wall[] = s.chapters.length
   ? s.chapters.map((c) => {
       const ws = works.filter((w) => w.chapter === c.numeral)
       const nums = ws.map((w) => Number(w.labelNumber)).filter((n) => !Number.isNaN(n))
-      const media = [...new Set(ws.map((w) => (w.medium || '').replace('hand-toned', 'toned').replace('Charcoal and pastel', 'Pastel')).filter((m) => m && m !== '—'))]
+      const media = [...new Set(ws.map((w) => (w.medium || '').replace('hand-toned', 'toned').replace('Charcoal and pastel', 'Pastel')).filter(Boolean))]
       return {
         id: `wall-${c.numeral}`,
         meta: `Chapter ${c.numeral} · ${media[0] ?? ''}${nums.length ? ` · Studies ${Math.min(...nums)}–${Math.max(...nums)}` : ''}`,
@@ -47,7 +47,7 @@ const ringPos = works.map((_, i) => {
 })
 
 const lines = s.displayLines ?? [s.title]
-const title = `${s.title} — Alabi Mubarak`
+const title = `${s.title} · Alabi Mubarak`
 const ogImage = hero ? (hero.image.kind === 'local' ? hero.image.src.src : `${hero.image.url}?w=1200&h=630&fit=fill`) : undefined
 const jsonld = {
   '@context': 'https://schema.org',
@@ -76,17 +76,16 @@ const jsonld = {
             <span aria-hidden="true">{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
           </h1>
           {s.statement && <p class="statement-m r-statement">{s.statement}</p>}
-          {s.statementIsPlaceholder && <p class="placeholder-note">(placeholder — to be replaced with the artist’s own words about this series)</p>}
           <dl class="r-stats">
             <div><dt class="small-caps" style="order:2">works</dt><dd><b>{stats.count}</b></dd></div>
-            <div><dt class="small-caps" style="order:2">year</dt><dd><b>{s.year ?? '—'}</b></dd></div>
-            <div><dt class="small-caps" style="order:2">available</dt><dd><b>{stats.availableText}</b></dd></div>
+            <div><dt class="small-caps" style="order:2">year</dt><dd><b>{s.year ?? 'To confirm'}</b></dd></div>
+            <div><dt class="small-caps" style="order:2">available</dt><dd><b>{stats.availableText || 'On request'}</b></dd></div>
           </dl>
         </div>
         {hero && (
           <figure class="r-hero">
             <Artwork work={hero} open eager sizes="(min-width: 1100px) 400px, 90vw" transition={false} />
-            <figcaption>{hero.title} — {hero.medium.toLowerCase()}</figcaption>
+            <figcaption>{hero.title}{hero.medium ? `, ${hero.medium.toLowerCase()}` : ''}</figcaption>
           </figure>
         )}
       </div>
@@ -100,7 +99,7 @@ const jsonld = {
               <li><a href={`#${w.id}`} data-chapter-link><b>{s.chapters[i].numeral}</b> <span class="small-caps">{w.heading.replace(', larger', '')} · {w.works.length}</span></a></li>
             ))}
           </ol>
-          {stats.availableText !== '—' && (
+          {stats.availableText && (
             <button class="toggle small-caps" type="button" aria-pressed="false" data-available-toggle><i aria-hidden="true"></i>Available only</button>
           )}
         </div>

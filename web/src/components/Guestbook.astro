@@ -31,10 +31,10 @@ const year = new Date().getFullYear()
       </div>
       <div class="gb-field">
         <label for="gb-email">Your email <span class="sr-only">(optional, only if you'd like a reply)</span></label>
-        <input id="gb-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="optional — for a reply" />
+        <input id="gb-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="optional, for a reply" />
       </div>
       <div class="gb-field msg">
-        <label for="gb-msg">Leave a note — or ask about a work</label>
+        <label for="gb-msg">Leave a note, or ask about a work</label>
         <textarea id="gb-msg" name="message" required maxlength="1500" rows="2" aria-describedby="gb-msg-err"></textarea>
         <p class="err" id="gb-msg-err" hidden>Please write a note.</p>
       </div>
@@ -57,7 +57,7 @@ const year = new Date().getFullYear()
     <p class="a t-el" style={tOnly([137, 912, 560, 15])}><a href={`mailto:${settings.email}`}>{settings.email}</a> · <a href={`https://instagram.com/${settings.instagram}`}>@{settings.instagram}</a> · Lagos</p>
     <div class="a sig-space" data-line="signature" aria-hidden="true" style={tOnly([137, 975, 560, 0, 150])}></div>
     <p class="a hand deco keep-m" style={at(960, 930, 420, {fs: 22}, [137, 1130, 560, 22]) + ';color:var(--gold-200)'} aria-hidden="true">…and the line signs off: Mubarak</p>
-    <p class="a small-caps" style={at(56, 980, 600, {}, [137, 1190, 560]) + ';color:var(--indigo-200)'}>© {year} Alabi Mubarak — all works © the artist</p>
+    <p class="a small-caps" style={at(56, 980, 600, {}, [137, 1190, 560]) + ';color:var(--indigo-200)'}>© {year} Alabi Mubarak. All works © the artist</p>
   </div>
   <svg class="pencil d" viewBox={`0 0 1440 ${h}`} aria-hidden="true"><path d={line} transform={transform} stroke="var(--glow-300)" data-sig-prefix={sigPrefix} /></svg>
   <svg class="pencil m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={mobile} stroke="var(--glow-300)" /></svg>
@@ -72,7 +72,7 @@ const year = new Date().getFullYear()
       const el = document.getElementById(id)
       if (el) el.hidden = !on
     }
-    if (new URLSearchParams(location.search).has('signed')) status.textContent = 'Thank you — your note is with Alabi.'
+    if (new URLSearchParams(location.search).has('signed')) status.textContent = 'Thank you. Your note is with Alabi.'
     form.addEventListener('submit', async (e) => {
       e.preventDefault()
       const data = new FormData(form)
@@ -92,7 +92,7 @@ const year = new Date().getFullYear()
         const body = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(body.error || 'Something went wrong.')
         form.reset()
-        status.textContent = 'Thank you — your note is with Alabi.'
+        status.textContent = 'Thank you. Your note is with Alabi.'
       } catch (err) {
         status.textContent = `${(err as Error).message} You can also email ${form.dataset.email ?? 'Alabi'}.`
       } finally {

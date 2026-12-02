@@ -73,7 +73,7 @@ async function fromSanity(): Promise<Catalogue> {
       labelNumber: w.labelNumber,
       series: w.series,
       chapter: w.chapter,
-      medium: w.medium || '—',
+      medium: w.medium || '',
       widthCm: w.widthCm,
       heightCm: w.heightCm,
       year: w.year,
@@ -138,7 +138,7 @@ export function roomStats(cat: Catalogue, s: Series) {
     count: ws.length,
     available,
     // A dash until any work in the room has a status that says it can be bought.
-    availableText: ws.some((w) => w.status === 'available-price') ? String(available) : '—',
+    availableText: ws.some((w) => w.status === 'available-price') ? String(available) : '',
     min: prices.length ? Math.min(...prices) : undefined,
     max: prices.length ? Math.max(...prices) : undefined,
   }
@@ -153,7 +153,7 @@ export function sizeText(w: Work) {
 
 /** The caption line on a wall label: medium · size · year, with “—” for anything not known yet. */
 export function metaLine(w: Work) {
-  return [w.medium || '—', sizeText(w) ?? '—', w.year ?? '—'].join(' · ')
+  return [w.medium, sizeText(w), w.year].filter(Boolean).join(' · ')
 }
 
 export function statusText(w: Work): {text: string; kind: 'available' | 'sold' | 'muted'} {
@@ -163,7 +163,7 @@ export function statusText(w: Work): {text: string; kind: 'available' | 'sold' |
     case 'not-for-sale':
       return {text: 'Not for sale', kind: 'muted'}
     case 'available-price':
-      return {text: 'Available — enquire', kind: 'available'}
+      return {text: 'Available · enquire', kind: 'available'}
     default:
       return {text: 'Enquire', kind: 'available'}
   }

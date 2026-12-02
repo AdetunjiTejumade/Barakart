@@ -21,8 +21,8 @@ const size = sizeText(w)
 const enquire = enquireHref(cat.settings, w, workPath(w.slug), s.title)
 const available = isAvailable(w.status)
 const status =
-  w.status === 'available-price' && w.price ? `Available — ${naira(w.price)}` :
-  w.status === 'available-enquire' ? 'Available — price on request' :
+  w.status === 'available-price' && w.price ? `Available · ${naira(w.price)}` :
+  w.status === 'available-enquire' ? 'Available · price on request' :
   w.status === 'sold' ? 'Sold' : 'Not for sale'
 
 // See it at scale: next to an A4 sheet (21 × 29.7 cm), same px per cm for both.
@@ -32,7 +32,7 @@ const cm = (wc: number, hc: number) => `--wc:${wc};--hc:${hc};--pc-d:${scale.toF
 const art = {w: (w.widthCm ?? 0) * scale}
 const yo = /Àsà|Adetokunbo/.test(w.title) ? 'yo' : undefined
 
-const description = `${w.title}${w.year ? `, ${w.year}` : ''} — ${w.medium.toLowerCase()}${size ? `, ${size}` : ''}. ${w.note ?? `From the series ${s.title} by Alabi Mubarak.`}`
+const description = `${w.title}${w.year ? `, ${w.year}` : ''}${w.medium ? `, ${w.medium.toLowerCase()}` : ''}${size ? `, ${size}` : ''}. ${w.note ?? `From the series ${s.title} by Alabi Mubarak.`}`
 const imgUrl = w.image.kind === 'local' ? w.image.src.src : `${w.image.url}?w=1200&h=630&fit=fill&bg=${WALL[s.wallColour].includes('900') ? '0F2238' : 'F7F4EE'}`
 const jsonld = {
   '@context': 'https://schema.org',
@@ -48,7 +48,7 @@ const jsonld = {
   isPartOf: {'@type': 'CollectionPage', name: s.title, url: new URL(roomPath(s.slug), Astro.site).toString()},
 }
 ---
-<Base title={`${w.title}${w.year ? `, ${w.year}` : ''} — Alabi Mubarak`} description={description} image={imgUrl} jsonld={jsonld}>
+<Base title={`${w.title}${w.year ? `, ${w.year}` : ''} · Alabi Mubarak`} description={description} image={imgUrl} jsonld={jsonld}>
   <div slot="header" class="w-headbg" style={`--wall:${WALL[s.wallColour]}`}>
     <Header active="gallery" room={s.slug} here={w.title} dark={dark} />
   </div>
@@ -69,12 +69,12 @@ const jsonld = {
       <div class="w-info">
         <svg class="w-pointer" viewBox="0 0 160 120" aria-hidden="true"><path pathLength="1" d="M 150 2 C 150 40 90 50 70 70 C 50 90 20 92 2 118" /></svg>
         {w.labelNumber && <p class="w-no">{w.labelNumber}</p>}
-        <p class="small-caps w-artist">Alabi Mubarak — Lagos</p>
+        <p class="small-caps w-artist">Alabi Mubarak, Lagos</p>
         <h1 class="w-title" lang={yo}>{w.title}</h1>
         <dl class="w-facts">
-          <div><dt class="small-caps">Medium</dt><dd>{w.medium || '—'}</dd></div>
-          <div><dt class="small-caps">Size</dt><dd>{size ?? '—'}</dd></div>
-          <div><dt class="small-caps">Year</dt><dd>{w.year ?? '—'}</dd></div>
+          <div><dt class="small-caps">Medium</dt><dd>{w.medium || 'To confirm'}</dd></div>
+          <div><dt class="small-caps">Size</dt><dd>{size ?? 'To confirm'}</dd></div>
+          <div><dt class="small-caps">Year</dt><dd>{w.year ?? 'To confirm'}</dd></div>
           <div><dt class="small-caps">Edition</dt><dd>{w.edition}</dd></div>
           <div><dt class="small-caps">Status</dt><dd class:list={['w-status', {sold: w.status === 'sold', muted: w.status === 'not-for-sale'}]}>{status}</dd></div>
         </dl>

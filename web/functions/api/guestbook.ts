@@ -65,7 +65,7 @@ export const onRequestPost = async ({request, env}: Ctx) => {
   if (env.GUESTBOOK_KV) {
     const key = `rate:${ip}`
     const n = Number((await env.GUESTBOOK_KV.get(key)) ?? 0)
-    if (n >= 5) return done(false, 'Thank you — that’s plenty of notes for one hour.', 429)
+    if (n >= 5) return done(false, 'Thank you. That’s plenty of notes for one hour.', 429)
     await env.GUESTBOOK_KV.put(key, String(n + 1), {expirationTtl: 3600})
   }
 
@@ -81,7 +81,7 @@ export const onRequestPost = async ({request, env}: Ctx) => {
           to: [env.EMAIL_TO],
           reply_to: email || undefined,
           subject: `Guestbook: a note from ${name}`,
-          text: `${message}\n\n— ${name}${email ? ` <${email}>` : ''}\n\nApprove it in the Studio to show it on the site.`,
+          text: `${message}\n\nFrom ${name}${email ? ` <${email}>` : ''}\n\nApprove it in the Studio to show it on the site.`,
         }),
       }),
     )
@@ -101,7 +101,7 @@ export const onRequestPost = async ({request, env}: Ctx) => {
   }
 
   // Nowhere to deliver the note yet: say so rather than pretend it was sent.
-  if (!tasks.length) return done(false, 'The guestbook isn’t open yet — please try again soon.', 503)
+  if (!tasks.length) return done(false, 'The guestbook isn’t open yet. Please try again soon.', 503)
 
   const results = await Promise.allSettled(tasks)
   const failed = results.filter((r) => r.status === 'rejected' || (r.status === 'fulfilled' && r.value instanceof Response && !r.value.ok))

@@ -15,7 +15,7 @@ const MEDIA: [string, string][] = [['pencil', 'Coloured pencil'], ['pastel', 'Pa
 const media = MEDIA.filter(([k]) => all.some((w) => mediumOf(w.medium) === k))
 const anyPriced = all.some((w) => w.status === 'available-price')
 ---
-<Base title="Everything — Alabi Mubarak" description="Six series, six rooms: every drawing by Alabi Mubarak, by room or all at once.">
+<Base title="Everything · Alabi Mubarak" description="Six series, six rooms: every drawing by Alabi Mubarak, by room or all at once.">
   <Header slot="header" active="gallery" here="Gallery" />
 
   <section class="g-hero wrap" aria-labelledby="g-title">
@@ -36,7 +36,7 @@ const anyPriced = all.some((w) => w.status === 'available-price')
         const opening = ws.find((w) => w.slug === s.openingWork) ?? ws[0]
         const peek = [opening, ...ws.filter((w) => w !== opening)].filter(Boolean).slice(0, 3)
         const price = st.min ? ` · ${nairaShort(st.min)}${st.max !== st.min ? ` – ${nairaShort(st.max!).replace('₦', '')}` : ''}` : ''
-        const meta = `${st.count} works${s.year ? ` · ${s.year}` : ''}${st.availableText !== '—' ? ` · ${st.available} available` : ''}`
+        const meta = `${st.count} works${s.year ? ` · ${s.year}` : ''}${st.availableText ? ` · ${st.available} available` : ''}`
         return (
           <li class:list={['g-cell', `c${i}`]}>
             <a class:list={['g-room', {dark: isDark(s.wallColour), wide: i === 0 || i === 3}]} href={roomPath(s.slug)} style={`--room:${WALL[s.wallColour]}`}>
@@ -52,7 +52,7 @@ const anyPriced = all.some((w) => w.status === 'available-price')
               <span class="peek" aria-hidden="true">
                 <span class="pk-imgs">{peek.map((w) => <ArtImage pic={{...w.image, alt: ''}} sizes="80px" widths={[160]} />)}</span>
                 <span class="pk-t">{s.title}</span>
-                <span class="pk-m">{st.count} works{st.availableText !== '—' ? ` · ${st.available} available` : ''}{price}</span>
+                <span class="pk-m">{st.count} works{st.availableText ? ` · ${st.available} available` : ''}{price}</span>
                 {s.blurb && <span class="pk-b">{s.blurb}</span>}
                 <span class="small-caps pk-e">Enter the room →</span>
               </span>

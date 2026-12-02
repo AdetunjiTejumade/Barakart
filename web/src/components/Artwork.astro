@@ -29,7 +29,7 @@ const Tag = link ? 'a' : 'div'
   data-status={work.status}
   data-series={work.series}
   data-view={link ? '' : undefined}
-  aria-label={link && !label ? `${work.title} — view work` : undefined}
+  aria-label={link && !label ? `${work.title}, view work` : undefined}
 >
   <div class:list={['mount', {open}]} style={transition ? `view-transition-name:w-${work.slug}` : undefined}>
     <ArtImage pic={work.image} sizes={sizes} eager={eager} />

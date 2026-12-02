@@ -27,7 +27,7 @@ const series: Series[] = [
     moment: 'core-glow',
     year: '2026',
     statement:
-      'An ongoing series of studies of the human figure — hatched in blue, with the warmth gathered at the core.',
+      'An ongoing series of studies of the human figure, hatched in blue, with the warmth gathered at the core.',
     statementIsPlaceholder: true,
     chapters: [
       {numeral: 'I', name: 'On white paper', note: 'light, hatched, searching'},
@@ -47,7 +47,7 @@ const series: Series[] = [
     moment: 'daylight',
     year: '2026',
     statement:
-      '“A butterfly that can’t see its wings.” The figure turns away from us, from the field, the sky, the sea — while the daylight finds him anyway.',
+      '“A butterfly that can’t see its wings.” The figure turns away from us, from the field, the sky, the sea, while the daylight finds him anyway.',
     statementIsPlaceholder: true,
     chapters: [],
     openingWork: 'i-dont-seem-so-bright-in-daylight-2',
@@ -55,7 +55,7 @@ const series: Series[] = [
     displayLines: ['I don’t', 'seem so', 'bright in', 'daylight'],
     wallHeading: 'The triptych',
     wallMeta: '3 works · pastel on paper · 30 × 40 cm each',
-    wallNote: 'hover one — it steps into the daylight',
+    wallNote: 'hover one and it steps into the daylight',
   },
   {
     slug: 'everything-nothing-all-at-once',
@@ -73,7 +73,7 @@ const series: Series[] = [
     displayLines: ['Every-', 'thing,', 'nothing.', 'All at', 'once'],
     wallHeading: 'The halo',
     wallMeta: '8 works · coloured pencil on paper · 2025',
-    wallNote: 'click a work — it takes the centre',
+    wallNote: 'click a work and it takes the centre',
   },
   {
     slug: 'adetokunbo',
@@ -101,11 +101,11 @@ const series: Series[] = [
     wallColour: 'tint/asa',
     moment: 'plain',
     statement:
-      'Àsà means culture. Women crowned in gele, wrapped in woven cloth and coral — tradition worn as presence.',
+      'Àsà means culture. Women crowned in gele, wrapped in woven cloth and coral: tradition worn as presence.',
     statementIsPlaceholder: true,
     chapters: [],
     openingWork: 'asa-iii',
-    blurb: 'Women crowned in gele — tradition worn as presence.',
+    blurb: 'Women crowned in gele: tradition worn as presence.',
     displayLines: ['Àsà'],
     wallHeading: 'Àsà I – III',
     wallMeta: '3 works',
@@ -170,9 +170,9 @@ const fs: FS[] = [
   [27, PT, 25, 35, 150000, 'available-price', 'A man seen from behind, arms raised behind his head, in blue and white pastel with a pink-red glow along the lower back.'],
   [28, PT, 25, 25, 100000, 'available-price', 'A seated figure folded over the knee, sketched in blue and white with a red glow at the hip.'],
   [29, PH, 22, 30, undefined, 'not-for-sale', 'A figure seen from behind in pale grey pastel on dark green paper, head bowed.'],
-  [30, '—', undefined, undefined, undefined, 'available-enquire', 'A standing male figure drawn in blue on grey paper, arms crossed over his head, a red glow at the belly.'],
-  [31, '—', undefined, undefined, undefined, 'available-enquire', 'A man in profile on deep blue paper, head bowed, looking down at his open hands.'],
-  [32, '—', undefined, undefined, undefined, 'available-enquire', 'A figure seen from behind on blue paper, head turned and an arm raised, a red glow at the shoulder.'],
+  [30, '', undefined, undefined, undefined, 'available-enquire', 'A standing male figure drawn in blue on grey paper, arms crossed over his head, a red glow at the belly.'],
+  [31, '', undefined, undefined, undefined, 'available-enquire', 'A man in profile on deep blue paper, head bowed, looking down at his open hands.'],
+  [32, '', undefined, undefined, undefined, 'available-enquire', 'A figure seen from behind on blue paper, head turned and an arm raised, a red glow at the shoulder.'],
 ]
 
 const chapterOf = (n: number) => (n <= 13 ? 'I' : n <= 18 ? 'II' : 'III')
@@ -195,7 +195,7 @@ const works: Work[] = [
     edition: ED,
     note:
       n === 27
-        ? 'From the ongoing Figure Studies series — Chapter III, toned paper.' // file 27, shown as 26
+        ? 'From the ongoing Figure Studies series. Chapter III, toned paper.' // file 27, shown as 26
         : undefined,
     featured: [19, 24, 11, 27, 8].includes(n),
     image: {kind: 'local', src: img(`fs-${String(n).padStart(2, '0')}`), file: `fs-${String(n).padStart(2, '0')}`, alt},
@@ -311,8 +311,8 @@ export const local: Catalogue = {
     email: 'alabimubarak6969@gmail.com',
     headline: 'An exploration of form, presence and expression.',
     intro:
-      'A small online exhibition of drawings by Alabi Mubarak — a self-taught figurative artist in Lagos, working in coloured pencil and pastel.',
-    bio: 'Self-taught, based in Lagos. He draws from African histories, contemporary life and cultural identity — figures that carry stories of aspiration, strength, belonging and responsibility.',
+      'A small online exhibition of drawings by Alabi Mubarak, a self-taught figurative artist in Lagos, working in coloured pencil and pastel.',
+    bio: 'Self-taught, based in Lagos. He draws from African histories, contemporary life and cultural identity, in figures that carry stories of aspiration, strength, belonging and responsibility.',
     portraitSquare: {
       kind: 'local',
       src: site['../../assets/site/portrait-square.jpg'].default,
