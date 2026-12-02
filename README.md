@@ -51,7 +51,7 @@ The Sanity project ID and dataset have defaults, so no `.env` is needed to read 
 - **Images.** Never cropped: each drawing sits on a 4:5 mount. Local photos go through Astro's image pipeline (AVIF and WebP); Sanity photos use its image CDN with `srcset`.
 - **Page transitions.** Native cross-document View Transitions; other browsers get normal page loads.
 - **Enquiries.** Every work has an Enquire button that opens WhatsApp with the title already written (Instagram DMs as a fallback).
-- **Guestbook.** Notes are checked by Cloudflare Turnstile and a rate limit, then saved to Sanity unapproved; they appear on the site once the artist approves them.
+- **Guestbook.** Notes are checked by Cloudflare Turnstile and a rate limit, then saved privately to Sanity for the artist to read in the Studio.
 - **Accessibility.** Aiming for WCAG 2.2 AA: skip link, landmarks, required alt text, visible focus, a keyboard-operable halo (radio group), a focus-trapped menu, reduced motion, `lang="yo"` on Yoruba titles, and "Sold" always written as text, never colour alone.
 
 ## Publishing

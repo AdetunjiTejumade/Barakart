@@ -94,7 +94,9 @@ export const onRequestPost = async ({request, env}: Ctx) => {
         method: 'POST',
         headers: {Authorization: `Bearer ${env.GUESTBOOK_WRITE_TOKEN}`, 'Content-Type': 'application/json'},
         body: JSON.stringify({
-          mutations: [{create: {_type: 'guestbookEntry', name, email: email || undefined, message, approved: false, receivedAt: new Date().toISOString()}}],
+          // The "guestbook." ID prefix keeps notes (names, emails) private: in a public dataset,
+          // documents whose ID contains a dot can only be read with a token.
+          mutations: [{create: {_id: `guestbook.${crypto.randomUUID()}`, _type: 'guestbookEntry', name, email: email || undefined, message, approved: false, receivedAt: new Date().toISOString()}}],
         }),
       }),
     )
