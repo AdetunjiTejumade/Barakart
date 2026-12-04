@@ -36,7 +36,8 @@ function pic(img: SanityImage, fallbackAlt: string): Pic | undefined {
 const IMG = `{alt, asset->{_id, url, metadata{lqip, dimensions{width, height}}}}`
 
 async function fromSanity(): Promise<Catalogue> {
-  const client = createClient({projectId, dataset, token, apiVersion: '2025-01-01', useCdn: !token})
+  // useCdn: false, so a rebuild started seconds after a publish never reads a stale cached copy.
+  const client = createClient({projectId, dataset, token, apiVersion: '2025-01-01', useCdn: false, perspective: 'published'})
   const data = await client.fetch(`{
     "settings": *[_id == "siteSettings"][0]{..., "portrait": portrait${IMG}, "catalogueUrl": catalogue.asset->url},
     "series": *[_type == "series"] | order(roomNumber asc){..., "slug": slug.current, "openingWork": openingWork->slug.current},
