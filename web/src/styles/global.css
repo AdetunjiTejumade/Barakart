@@ -210,3 +210,6 @@ svg.pencil path { fill: none; stroke-linecap: round; stroke-linejoin: round; str
   @keyframes fade-in { from { opacity: 0; } }
   .nib { display: none; }
 }
+
+/* Accents (À) rise above the tight line box: give them room so they clear the label above. */
+.room-name.has-accent { padding-top: 0.2em; }

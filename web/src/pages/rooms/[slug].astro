@@ -71,7 +71,7 @@ const jsonld = {
       <div class="wrap">
         <div>
           <p class="small-caps r-crumb"><a href="/gallery">Gallery</a> · Room {two(s.roomNumber)} of {two(total)}</p>
-          <h1 id="room-title" class="room-name" lang={s.titleInYoruba ? 'yo' : undefined} style="view-transition-name:room-title">
+          <h1 id="room-title" class:list={["room-name", {"has-accent": /[À-ÖØ-öø-ɏ]/.test(s.title)}]} lang={s.titleInYoruba ? 'yo' : undefined} style="view-transition-name:room-title">
             <span class="sr-only">{s.title}</span>
             <span aria-hidden="true">{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
           </h1>
