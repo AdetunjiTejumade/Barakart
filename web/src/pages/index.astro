@@ -122,8 +122,10 @@ const ogImage = opening && opening.image.kind === 'local' ? opening.image.src.sr
           <h2 id="h-fs" class="a t-room" style={at(48, 120, 660, {fs: 220}, [131, 96, 560, 144]) + ';color:var(--indigo-700)'}>
             <a href={roomPath(fs.slug)} style="text-decoration:none">{(fs.displayLines ?? [fs.title]).map((l, i) => <>{i > 0 && <br />}{l}</>)}</a>
           </h2>
-          <p class="a t-m" style={at(1000, 150, 400, {fs: 28}) + ';color:var(--indigo-900)'}>{fs.statement}</p>
-          <a class="a hand link-arrow" href={roomPath(fs.slug)} style={at(1000, 304, 300, {fs: 24})}>{fsStats.count} studies · {fsStats.available} available →</a>
+          <div class="a h-col" style={at(1000, 150, 400)}>
+            <p class="t-m" style="--fs:28;color:var(--indigo-900)">{fs.statement}</p>
+            <a class="hand link-arrow" href={roomPath(fs.slug)} style="--fs:24">{fsStats.count} studies · {fsStats.available} available →</a>
+          </div>
           <div class="a rule deco" style={at(0, 560, 1440, {}, [0, 464, 834])}></div>
           {lit(work('figure-study-19', 96, 640, 327, 460, [169, 544, 416, 0, 586])).map((o) => (
             <a class="a h-art" href={workPath(o.wk.slug)} data-view style={o.style} aria-label={`${o.wk.title}, view work`}><ArtImage pic={o.wk.image} sizes={o.sizes} /></a>
