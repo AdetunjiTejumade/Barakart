@@ -73,7 +73,7 @@ const jsonld = {
           <p class="small-caps r-crumb"><a href="/gallery">Gallery</a> · Room {two(s.roomNumber)} of {two(total)}</p>
           <h1 id="room-title" class:list={["room-name", {"has-accent": /[À-ÖØ-öø-ɏ]/.test(s.title)}]} lang={s.titleInYoruba ? 'yo' : undefined} style="view-transition-name:room-title">
             <span class="sr-only">{s.title}</span>
-            <span aria-hidden="true">{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+            <span aria-hidden="true">{lines.map((l, i) => <>{i > 0 && <br />}{l.split(/(,)/).map((part) => (part === ',' ? <span class="lift">,</span> : part))}</>)}</span>
           </h1>
           {s.statement && <p class="statement-m r-statement">{s.statement}</p>}
           <dl class="r-stats">

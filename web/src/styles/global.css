@@ -50,7 +50,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .statement-m { font: 300 clamp(22px, 2vw, 28px)/1.2 var(--font-body); letter-spacing: -0.02em; }
 .label-title { font: 500 19px/1.3 var(--font-body); letter-spacing: -0.01em; }
 .caption { font: 400 13px/1.5 var(--font-body); color: var(--charcoal-500); }
-.hand { font: 400 clamp(20px, 1.8vw, 26px)/1.1 var(--font-hand); color: var(--glow-500); }
+.hand { font: 400 clamp(20px, 1.8vw, 26px)/1.1 var(--font-hand); color: var(--glow-600); }
 .placeholder-note { font-size: 13px; color: var(--charcoal-500); }
 
 /* ───────── buttons ───────── */
@@ -213,3 +213,10 @@ svg.pencil path { fill: none; stroke-linecap: round; stroke-linejoin: round; str
 
 /* Accents (À) rise above the tight line box: give them room so they clear the label above. */
 .room-name.has-accent { padding-top: 0.2em; }
+/* A comma at a line end in a room title hangs into the line below (tight leading): lift it. */
+.room-name .lift { position: relative; top: -0.2em; }
+/* Footer contacts wrap on phones: one per line, no dangling separators. */
+@media (max-width: 699px) {
+  .site-footer .contacts { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .site-footer .contacts > span[aria-hidden] { display: none; }
+}
